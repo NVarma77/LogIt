@@ -124,9 +124,13 @@ Rationale: [docs/decisions/001-stack.md](docs/decisions/001-stack.md).
 
 ### Deploying (Render, free plan)
 
-`render.yaml` describes the web service (the Dockerfile's `prod` stage) and Postgres. In Render:
-New > Blueprint > pick this repo > Apply. After that, every push to `main` deploys once CI passes.
-The free database is deleted after 30 days; see
+The app runs on Render (the Dockerfile's `prod` stage, described in `render.yaml`); the database
+is Neon's free Postgres.
+
+1. Neon: create a project (Postgres 18) and copy its connection string with pooling turned off.
+2. Render: New > Blueprint > pick this repo > paste the Neon string as `DATABASE_URL` > Apply.
+
+After that, every push to `main` deploys once CI passes. Free-plan limits:
 [docs/decisions/007-deploy-render.md](docs/decisions/007-deploy-render.md).
 
 Checks CI runs on every push: `ruff check .`, `ruff format --check .`, `mypy .`,

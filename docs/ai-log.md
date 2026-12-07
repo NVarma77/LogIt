@@ -5,15 +5,17 @@ What Claude did, what Neel reviewed or rewrote, and what Claude got wrong. Newes
 ## 2026-12-07 — Slice 5: production image and Render deploy setup
 
 **Neel decided**
-- Render, free plan (Claude recommended paid, for a database that isn't deleted after 30 days).
+- Free hosting: Render's free web service with Neon's free Postgres. Claude first recommended
+  paid Render, then found Render's free database is deleted after 30 days; compared Neon, Supabase,
+  Railway, and Fly.io from their pricing pages, and Neel chose Neon.
 
 **Claude did**
 - First run of the Docker setup and CI, both green. Committed and pushed Slices 1-4 as one
   commit: several files mix slices, so splitting them would have made untested commits.
 - Dockerfile split into `dev` (Compose) and `prod` (gunicorn, `collectstatic`, non-root user)
   stages; WhiteNoise for static files; HTTPS-only cookies when `DEBUG` is off; Render's hostname
-  allowed. `render.yaml` blueprint (free web + free Postgres, migrate then gunicorn, deploy after
-  CI passes). ADR 007.
+  allowed. `render.yaml` blueprint (free web service, Neon `DATABASE_URL` entered once, migrate
+  then gunicorn, deploy after CI passes). ADR 007.
 
 **Verified (real results)**
 - 66 tests passed (1 new); ruff, ruff format, mypy, `makemigrations --check` clean.
@@ -22,7 +24,9 @@ What Claude did, what Neel reviewed or rewrote, and what Claude got wrong. Newes
   CSRF cookies marked Secure; unknown Host rejected (400); hashed static files served; runs as
   a non-root user. `check --deploy`: only HSTS (deferred), HTTPS redirect (Render does it),
   and the test secret key.
-- **Not verified yet:** a real deploy on Render (needs Neel's account).
+- A Neon-style URL (`sslmode=require&channel_binding=require`) parses into the right host and SSL
+  options; the image's libpq is 18.
+- **Not verified yet:** a real deploy on Render and a real Neon connection (need Neel's accounts).
 
 **Claude got wrong**
 - Manifest static storage crashes any page with `{% static %}` when `DEBUG` is off and

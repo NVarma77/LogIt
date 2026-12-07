@@ -1,13 +1,6 @@
-# Render Blueprint: one free web service (the Dockerfile's prod stage) + one free Postgres.
-# Free-plan limits (see docs/decisions/007-deploy-render.md): the database is deleted 30 days
-# after creation, and the web service sleeps after 15 minutes without traffic.
-databases:
-  - name: logit-db
-    plan: free
-    databaseName: logit
-    user: logit
-    postgresMajorVersion: "18"
-
+# Render Blueprint: one free web service (the Dockerfile's prod stage).
+# The database is Neon's free Postgres, not Render's (Render's free database is deleted after
+# 30 days). See docs/decisions/007-deploy-render.md.
 services:
   - type: web
     name: logit
@@ -21,9 +14,9 @@ services:
     # Deploy only after GitHub Actions CI passes on main.
     autoDeployTrigger: checksPass
     envVars:
+      # Neon's direct (not pooled) connection string; Render asks for it when the Blueprint is
+      # first applied.
       - key: DATABASE_URL
-        fromDatabase:
-          name: logit-db
-          property: connectionString
+        sync: false
       - key: DJANGO_SECRET_KEY
         generateValue: true
