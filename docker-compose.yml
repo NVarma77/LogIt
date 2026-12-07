@@ -18,7 +18,9 @@ services:
       retries: 15
 
   web:
-    build: .
+    build:
+      context: .
+      target: dev
     # Running migrations on start is a dev convenience; deploys will run them as a separate step.
     command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
     environment:

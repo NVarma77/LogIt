@@ -122,6 +122,13 @@ Rationale: [docs/decisions/001-stack.md](docs/decisions/001-stack.md).
     docker compose up --build              # http://localhost:8000/admin/
     docker compose run --rm web pytest     # tests against real Postgres
 
+### Deploying (Render, free plan)
+
+`render.yaml` describes the web service (the Dockerfile's `prod` stage) and Postgres. In Render:
+New > Blueprint > pick this repo > Apply. After that, every push to `main` deploys once CI passes.
+The free database is deleted after 30 days; see
+[docs/decisions/007-deploy-render.md](docs/decisions/007-deploy-render.md).
+
 Checks CI runs on every push: `ruff check .`, `ruff format --check .`, `mypy .`,
 `python manage.py makemigrations --check --dry-run`, `pytest`.
 

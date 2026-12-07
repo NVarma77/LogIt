@@ -1,0 +1,29 @@
+# Render Blueprint: one free web service (the Dockerfile's prod stage) + one free Postgres.
+# Free-plan limits (see docs/decisions/007-deploy-render.md): the database is deleted 30 days
+# after creation, and the web service sleeps after 15 minutes without traffic.
+databases:
+  - name: logit-db
+    plan: free
+    databaseName: logit
+    user: logit
+    postgresMajorVersion: "18"
+
+services:
+  - type: web
+    name: logit
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    # Pre-deploy commands are paid-only, so migrations run here, before gunicorn starts.
+    dockerCommand: sh -c "python manage.py migrate --noinput && gunicorn config.wsgi --bind 0.0.0.0:$PORT --workers 2"
+    healthCheckPath: /login/
+    # Deploy only after GitHub Actions CI passes on main.
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: logit-db
+          property: connectionString
+      - key: DJANGO_SECRET_KEY
+        generateValue: true

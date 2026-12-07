@@ -43,3 +43,10 @@ def test_logs_are_json_with_request_id(client: Client, caplog: pytest.LogCapture
     assert {"request", "Not Found: /missing"} <= {
         line["event"] for line in lines if line.get("request_id") == "trace-me"
     }
+
+
+def test_page_with_static_files_renders(client: Client) -> None:
+    """The admin login page uses {% static %}; see the static-files fixture in conftest.py."""
+    response = client.get("/admin/login/")
+    assert response.status_code == 200
+    assert "/static/admin/css/base.css" in response.content.decode()

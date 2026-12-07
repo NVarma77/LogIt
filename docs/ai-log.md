@@ -2,6 +2,36 @@
 
 What Claude did, what Neel reviewed or rewrote, and what Claude got wrong. Newest first.
 
+## 2026-12-07 — Slice 5: production image and Render deploy setup
+
+**Neel decided**
+- Render, free plan (Claude recommended paid, for a database that isn't deleted after 30 days).
+
+**Claude did**
+- First run of the Docker setup and CI, both green. Committed and pushed Slices 1-4 as one
+  commit: several files mix slices, so splitting them would have made untested commits.
+- Dockerfile split into `dev` (Compose) and `prod` (gunicorn, `collectstatic`, non-root user)
+  stages; WhiteNoise for static files; HTTPS-only cookies when `DEBUG` is off; Render's hostname
+  allowed. `render.yaml` blueprint (free web + free Postgres, migrate then gunicorn, deploy after
+  CI passes). ADR 007.
+
+**Verified (real results)**
+- 66 tests passed (1 new); ruff, ruff format, mypy, `makemigrations --check` clean.
+- Prod image run locally with the blueprint's start command against a new empty database: all
+  migrations applied, health check 200, sign-up, list, and entry over simulated HTTPS; session and
+  CSRF cookies marked Secure; unknown Host rejected (400); hashed static files served; runs as
+  a non-root user. `check --deploy`: only HSTS (deferred), HTTPS redirect (Render does it),
+  and the test secret key.
+- **Not verified yet:** a real deploy on Render (needs Neel's account).
+
+**Claude got wrong**
+- Manifest static storage crashes any page with `{% static %}` when `DEBUG` is off and
+  `collectstatic` hasn't run, which is every test run. Tests passed anyway because none rendered
+  such a page. Found by rendering the admin login by hand; added a test fixture with plain static
+  storage and a test that renders the admin login (fails without the fixture).
+- Imported `SettingsWrapper` from pytest-django; the class is `Settings`.
+- The rehearsal script first posted `password1`/`password2`; the form has one `password` field.
+
 ## 2026-11-21 — Slice 4: topic suggestions (trigram) and the search log
 
 **Neel decided**
