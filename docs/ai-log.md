@@ -35,6 +35,11 @@ What Claude did, what Neel reviewed or rewrote, and what Claude got wrong. Newes
   storage and a test that renders the admin login (fails without the fixture).
 - Imported `SettingsWrapper` from pytest-django; the class is `Settings`.
 - The rehearsal script first posted `password1`/`password2`; the form has one `password` field.
+- First real Render deploy failed: `sh: 1: python manage.py migrate ... && gunicorn ...: not found`.
+  Render kept the quotes of the inline `dockerCommand: sh -c "..."`, so the shell looked for one
+  program named after the whole line. The local rehearsal had passed the command to Docker
+  directly, so it never went through Render's parsing. Moved the steps into `bin/render-start.sh`
+  (the command is now a plain path) and rehearsed it run directly, through `sh -c`, and restarted.
 
 ## 2026-11-21 — Slice 4: topic suggestions (trigram) and the search log
 

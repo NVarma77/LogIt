@@ -10,8 +10,9 @@ services:
     region: ohio
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    # Pre-deploy commands are paid-only, so migrations run here, before gunicorn starts.
-    dockerCommand: sh -c "python manage.py migrate --noinput && gunicorn config.wsgi --bind 0.0.0.0:$PORT --workers 2"
+    # Migrate, then gunicorn (pre-deploy commands are paid-only). A plain path: Render kept the
+    # quotes of an inline `sh -c "..."` and failed with "not found".
+    dockerCommand: ./bin/render-start.sh
     healthCheckPath: /login/
     # Deploy only after GitHub Actions CI passes on main.
     autoDeployTrigger: checksPass

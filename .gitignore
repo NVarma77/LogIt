@@ -7,3 +7,5 @@ __pycache__/
 .ruff_cache/
 .DS_Store
 staticfiles/
+.neon
+.env.local
