@@ -6,6 +6,8 @@ services:
     name: logit
     runtime: docker
     plan: free
+    # Same area as the Neon database (AWS us-east-2, Ohio). Can't be changed after creation.
+    region: ohio
     dockerfilePath: ./Dockerfile
     dockerContext: .
     # Pre-deploy commands are paid-only, so migrations run here, before gunicorn starts.

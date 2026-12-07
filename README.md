@@ -127,7 +127,7 @@ Rationale: [docs/decisions/001-stack.md](docs/decisions/001-stack.md).
 The app runs on Render (the Dockerfile's `prod` stage, described in `render.yaml`); the database
 is Neon's free Postgres.
 
-1. Neon: create a project (Postgres 18) and copy its connection string with pooling turned off.
+1. Neon: create a project (Postgres 18, AWS US East 2 / Ohio, to match `render.yaml`) and copy its connection string with pooling turned off.
 2. Render: New > Blueprint > pick this repo > paste the Neon string as `DATABASE_URL` > Apply.
 
 After that, every push to `main` deploys once CI passes. Free-plan limits:
