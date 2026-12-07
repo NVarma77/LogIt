@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}LogIt{% endblock %}</title>
+</head>
+<body>
+  <nav>
+    <strong>LogIt</strong>
+    {% if user.is_authenticated %}
+      <a href="{% url 'me' %}">{{ user.username }}</a>
+      <a href="{% url 'my_lists' %}">My lists</a>
+      <form method="post" action="{% url 'logout' %}" style="display:inline">
+        {% csrf_token %}<button type="submit">Log out</button>
+      </form>
+    {% else %}
+      <a href="{% url 'login' %}">Log in</a>
+      <a href="{% url 'signup' %}">Sign up</a>
+    {% endif %}
+  </nav>
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>

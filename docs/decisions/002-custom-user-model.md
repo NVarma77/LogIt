@@ -58,5 +58,9 @@ The User table stays small and hot; the questions are about auth traffic. Sessio
 the database to Redis, login gets rate limiting (planned), and email verification plus OAuth are
 needed before any public launch. Nothing in this schema needs to change.
 
-## Deferred
-- Case-insensitive login ("neelv" logs into "NeelV"): decide in Slice 1 when login exists.
+## Update (Slice 1): case-insensitive login
+"neelv" logs into "NeelV", matching the uniqueness rule (`get_by_natural_key` uses
+`username__iexact`). Without it, typing your own name in a different case gives "wrong username or
+password". Tradeoff: `iexact` compiles to `UPPER(username) = UPPER(%s)`, which can't use the
+`lower(username)` index, so login scans the table. Free at this size; at 100x, filter on
+`Lower("username")` instead so the existing index is used.

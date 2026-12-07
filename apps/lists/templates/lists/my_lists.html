@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}My lists{% endblock %}
+{% block content %}
+  <h1>My lists</h1>
+  <p><a href="{% url 'new_list' %}">New list</a></p>
+  <ul>
+    {% for list in lists %}
+      <li>
+        <a href="{% url 'list_detail' list.pk %}">{{ list.topic }}</a>
+        ({{ list.topic.category }}, {{ list.is_public|yesno:"public,private" }})
+      </li>
+    {% empty %}
+      <li>No lists yet.</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

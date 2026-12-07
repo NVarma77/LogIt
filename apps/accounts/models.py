@@ -14,6 +14,11 @@ class LogItUserManager(UserManager):  # type: ignore[type-arg]
         # Django only lowercases the domain. Every user-creation path and Model.clean() call this.
         return (email or "").strip().lower()
 
+    def get_by_natural_key(self, username: str | None) -> "User":
+        # Log in ignoring case, matching the case-insensitive unique rule on usernames.
+        user: User = self.get(username__iexact=username)
+        return user
+
 
 class User(AbstractUser):
     # UUID so URLs don't reveal how many users exist.

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ list.topic }}{% endblock %}
+{% block content %}
+  <h1>{{ list.topic }}</h1>
+  <p>
+    {{ list.topic.category }} · by {{ list.owner.username }} ·
+    {{ list.is_public|yesno:"public,private" }}
+  </p>
+  {% if is_owner %}
+    <p>
+      <a href="{% url 'new_entry' list.pk %}">Add entry</a> ·
+      <a href="{% url 'edit_list' list.pk %}">Edit list</a>
+    </p>
+  {% endif %}
+  <ul>
+    {% for entry in entries %}
+      <li>
+        <strong>{{ entry.item }}</strong> · {{ entry.rating }}/5 · {{ entry.date }}
+        {% if is_owner %}<a href="{% url 'edit_entry' entry.pk %}">Edit</a>{% endif %}
+        {% if entry.review %}<p>{{ entry.review }}</p>{% endif %}
+      </li>
+    {% empty %}
+      <li>Nothing logged yet.</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

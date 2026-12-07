@@ -2,6 +2,152 @@
 
 What Claude did, what Neel reviewed or rewrote, and what Claude got wrong. Newest first.
 
+## 2026-11-21 — Slice 4: topic suggestions (trigram) and the search log
+
+**Neel decided**
+- Two-step form now, HTMX later.
+
+**Claude did**
+- `search` app: `suggest_topics(query, category)` (trigram similarity >= 0.3, own category first,
+  public-only candidates) and the `TopicSearch` log (query, category, suggested ids, final topic,
+  created or reused).
+- New list form: "Did you mean" buttons and "Create new"; exact matches reused without asking;
+  only a suggested topic can be picked. `find_topic` helper; `get_or_create_topic` now also
+  returns whether it created the topic. `create_list` logs the decision in the same transaction.
+- ADR 006.
+
+**Verified (real results)**
+- 65 tests passed (10 new); ruff, ruff format, mypy, `makemigrations --check` clean.
+- Measured similarity: "cofee shop"/"Coffee Shops" 0.60, "coffee"/"Coffee Shops" 0.54,
+  "coffee"/"Coffee Table Books" 0.37, "tacos"/"Taco Trucks" 0.31, "cafes"/"Coffee Shops" 0.06.
+- Deliberate breaks, all caught: suggesting private-only topics, ignoring category, no threshold,
+  picking any topic id, never asking, asking on exact match, logging the wrong outcome, not
+  logging suggestions.
+- Live server: typo suggestion shown and reused; private topic never suggested; synonym "Cafes"
+  missed (expected for trigrams). Log showed a reuse rate of 1/5 for that run. No server errors.
+
+**Claude got wrong**
+- The first "pick any topic id" break referenced `Topic` without importing it, so tests failed
+  with a crash, not because they caught the bug. Redid it with the import: the right test
+  (`test_cannot_pick_a_topic_that_was_not_suggested`) failed, for the right reason.
+
+## 2026-11-21 — Slice 3b: edit and delete lists
+
+**Claude did**
+- Owner-only "Edit list" page (public/private only; the topic defines the list, so it can't
+  change) and POST-only delete. Deleting a list deletes its entries; the topic and items stay.
+  No data model changes.
+
+**Verified (real results)**
+- 55 tests passed (3 new); ruff, ruff format, mypy, `makemigrations --check` clean.
+- Deliberate breaks, all caught: anyone can edit/delete a list, delete via GET, and the bug below.
+- Live server: new list is private, tick public, untick (with only the CSRF token sent), delete,
+  404 afterwards, topic and item kept. No server errors.
+
+**Claude got wrong**
+- Used `Form(request.POST or None)` as in the other views. Unticking the only checkbox sends an
+  empty POST, which is falsy, so the form was never saved; the test caught it. In a browser it
+  happened to work because the CSRF token makes the POST non-empty. Fixed in this view, the only
+  form that can be submitted empty.
+
+## 2026-11-21 — Slice 3: items and entries
+
+**Neel decided**
+- Accepted all three recommendations: shared items deduplicated in code only; whole-star ratings
+  1-5, required; one entry per item per list.
+
+**Claude did**
+- `catalog.Item` + `get_or_create_item`; `lists.Entry` (rating check constraint, one per item per
+  list, date defaults to today) + `add_entry`; `EntryForm`/`AddEntryForm`; pages to add, edit, and
+  delete entries (owner-only, delete is POST-only); entries shown on the list page.
+- ADR 005 (shared items).
+
+**Verified (real results)**
+- 52 tests passed (13 new); ruff, ruff format, mypy, `makemigrations --check` clean; migrations
+  run forward, back, and forward.
+- Deliberate breaks, all caught (after the fixes below): anyone can add/edit/delete, delete via
+  GET, items never shared, item in the wrong category, edit links shown to everyone, loosened
+  rating rule.
+- Live server with two users: add entries, duplicate rejected, rating 7 rejected, edit, the other
+  user sees the public list without edit links and gets 404 on edit, delete. No server errors.
+
+**Claude got wrong**
+- Wrote `forms.ModelForm[Entry]` again, the same runtime-crash mistake as Slice 0; caught before
+  running.
+- Two deliberate breaks first went uncaught. (1) "Item in wrong category" passed because every
+  test used Movies, the first category, so the broken code picked the right one by luck; tests
+  now use Books. (2) Removing the form's 1-5 rating rule changed nothing because the database rule
+  already covers forms, so the form rule was duplicate code; deleted it, and the test now checks
+  the error message.
+
+## 2026-11-21 — Slice 2: categories, topics, private-by-default lists
+
+**Neel decided**
+- One list per topic per user (Claude's recommendation), and confirmed one category per topic,
+  private by default, and a single visibility method.
+
+**Claude did**
+- `catalog` app: `Category` (5 seeded by a data migration), `Topic` (unique per category ignoring
+  case; `created_by` set to empty when its user is deleted), `get_or_create_topic`.
+- `lists` app: `List` (private by default, one per owner+topic), `List.objects.visible_to(user)`,
+  `create_list`; pages for my lists, new list, and list detail (404 if hidden).
+- ADRs 003 (topics) and 004 (list visibility).
+
+**Verified (real results)**
+- 39 tests passed (15 new); ruff, ruff format, mypy, `makemigrations --check` clean.
+- Seed migration runs forwards, backwards, and forwards again.
+- Deliberate breaks, each caught: `visible_to` returning everything (logged in and logged out),
+  detail page skipping `visible_to`, public by default, no space-collapsing, case-sensitive topic
+  reuse, skipping list validation, "my lists" showing others' public lists.
+- Live server with two users: categories listed, private/public list creation, duplicate rejected,
+  private list 404 for the other user and for logged-out visitors, public list visible, second user
+  reusing the first user's topic in different case. No server errors.
+
+**Claude got wrong**
+- Typed `my_lists` with a plain `HttpRequest`; mypy flagged `request.user` might be anonymous.
+  Added a small `AuthenticatedRequest` type for login-required views (also removed an `assert`).
+- Test fixtures used `create_user`, which comes back untyped; switched them to `register_user`.
+- The first live-server script named a shell variable `path`, which in zsh overwrites `PATH`, so
+  every command failed. Script bug, not app bug; renamed and reran.
+- macOS temp cleanup had broken the throwaway test database between sessions; recreated it.
+
+**Minimal-changes review (Neel asked)**
+- Removed things not in the agreed plan: admin registrations for Category/Topic/List,
+  `Topic.created_at`, unused `related_name`s, an admin-only `Meta`. Kept `List.__str__`: the
+  project's lint rules require one on every model (Claude removed it first; ruff caught it).
+- Claude deleted `catalog/0001_initial` to regenerate it while `0002_seed_categories` still
+  depended on it, which broke every command; fixed by moving the seed aside, regenerating, and
+  restoring it.
+- After review: 39 tests passed; ruff, ruff format, mypy, `makemigrations --check` clean;
+  migrations run forward, back to zero, and forward; 6 deliberate breaks all caught; live run clean.
+
+## 2026-11-19 — Slice 1: sign-up, login, logout, "me" page
+
+**Claude did**
+- `SignupForm` (input only) + `signup` view that calls `register_user` and shows its errors on the
+  form; Django's built-in `LoginView`/`LogoutView`; a login-required `me` page; four plain
+  templates (`base`, `login`, `signup`, `me`). No data model changes.
+- Case-insensitive login (Claude's recommendation; Neel hadn't answered, so flagged as easy to
+  remove). Tradeoff recorded in ADR 002.
+
+**Verified (real results)**
+- 24 tests passed (8 new); ruff, ruff format, mypy, `makemigrations --check` clean.
+- Deliberate breaks, each caught: case-sensitive login, no login after sign-up, `me` without
+  `login_required`, swallowing sign-up errors.
+- Live server with CSRF on: sign-up (valid, reserved name, weak password, taken name in other
+  case), `me`, logout, logged-out redirect, wrong password, login as "neelv".
+
+**Claude got wrong**
+- The first deliberate-break run for "swallow sign-up errors" didn't apply (ruff had reformatted
+  the target line), so its "8 passed" was meaningless. Caught it, moved the comment so the line
+  reads cleanly, and reran: 3 tests failed as expected.
+- Typed a test helper's return as `HttpResponse`; mypy rejected it. Changed the helper to return
+  the form data instead.
+
+**Not done**
+- Django's login error says "both fields may be case-sensitive"; the username no longer is.
+  Left as is (Django's built-in text).
+
 ## 2026-11-19 — Slice 0: project skeleton + custom User model
 
 **Claude did**

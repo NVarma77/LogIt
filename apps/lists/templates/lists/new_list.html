@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}New list{% endblock %}
+{% block content %}
+  <h1>New list</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    {% if suggestions %}
+      <p>Did you mean:</p>
+      {% for topic in suggestions %}
+        <button type="submit" name="choice" value="{{ topic.pk }}">
+          {{ topic.name }} ({{ topic.category }})
+        </button>
+      {% endfor %}
+      <p>
+        <button type="submit" name="choice" value="new">
+          Create "{{ form.cleaned_data.topic }}" as a new topic
+        </button>
+      </p>
+    {% else %}
+      <button type="submit">Create</button>
+    {% endif %}
+  </form>
+{% endblock %}

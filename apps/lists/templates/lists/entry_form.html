@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{% if entry %}Edit {{ entry.item }}{% else %}Add entry{% endif %}{% endblock %}
+{% block content %}
+  <h1>{% if entry %}Edit {{ entry.item }}{% else %}Add to {{ list.topic }}{% endif %}</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save</button>
+  </form>
+  {% if entry %}
+    <form method="post" action="{% url 'delete_entry' entry.pk %}">
+      {% csrf_token %}<button type="submit">Delete</button>
+    </form>
+  {% endif %}
+  <p><a href="{% url 'list_detail' list.pk %}">Back to list</a></p>
+{% endblock %}
