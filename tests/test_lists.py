@@ -95,3 +95,16 @@ def test_my_lists_shows_only_mine(client: Client, owner: User, other: User) -> N
 @pytest.mark.parametrize("url", ["/lists/", "/lists/new/"])
 def test_list_pages_require_login(client: Client, url: str) -> None:
     assert client.get(url)["Location"] == f"/login/?next={url}"
+
+
+def test_site_root_redirects_signed_out_visitor_to_login(client: Client) -> None:
+    response = client.get("/", follow=True)
+    assert response.redirect_chain[-1][0].startswith("/login/")
+    assert response.status_code == 200
+
+
+def test_site_root_redirects_signed_in_user_to_their_lists(client: Client, owner: User) -> None:
+    client.force_login(owner)
+    response = client.get("/")
+    assert response.status_code == 302
+    assert response["Location"] == "/lists/"
