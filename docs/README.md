@@ -1,0 +1,102 @@
+# What I've covered
+
+A record of everything built in LogIt so far: what each slice did, the decisions behind it, and
+the concepts it touched. The product plan is the [main README](../README.md); full reasoning is
+in [decisions/](decisions/); the step-by-step record (including mistakes) is [ai-log.md](ai-log.md).
+
+Status (2026-12-24): Phase 1 done and deployed. Phase 2 started: the eval and the trigram
+baseline exist; embeddings are next.
+
+## Slices at a glance
+
+| Slice | Date | What it added | Decisions |
+|---|---|---|---|
+| 0 | 2026-11-19 | Project skeleton, custom User, CI, Docker, logging | [001](decisions/001-stack.md), [002](decisions/002-custom-user-model.md) |
+| 1 | 2026-11-19 | Sign-up, log in / out, "me" page | [002 update](decisions/002-custom-user-model.md) |
+| 2 | 2026-11-21 | Categories, topics, private-by-default lists | [003](decisions/003-topics.md), [004](decisions/004-list-visibility.md) |
+| 3 | 2026-11-21 | Items and entries (rate, review, date); edit and delete lists | [005](decisions/005-shared-items.md) |
+| 4 | 2026-11-21 | Trigram topic suggestions and the search log | [006](decisions/006-trigram-suggestions.md) |
+| 5 | 2026-12-07 | Production image, deploy to Render + Neon, root redirect | [007](decisions/007-deploy-render.md) |
+| 6 | 2026-12-24 | Offline eval for topic suggestions, trigram baseline | [008](decisions/008-suggestion-eval.md) |
+
+Tests: 70, all passing. CI runs ruff, ruff format, mypy (strict), `makemigrations --check`, pytest.
+
+## Slice 0: foundations
+- **Stack:** Django monolith, server-rendered templates, Postgres 18 from day one (search runs on
+  Postgres extensions, so dev must match prod). Chosen over FastAPI + React and Next.js to spend
+  time on search, not plumbing.
+- **Custom User from the first migration:** UUID ids (no user-count leak), usernames unique
+  ignoring case but stored as typed, reserved names, ASCII-only. Emails are always lowercase,
+  enforced by a DB check constraint and in one hook (`UserManager.normalize_email`).
+- **Rules in the database, not only Python:** functional unique index on `lower(username)`, so
+  bulk writes and races can't break the rule.
+- **Config from env vars only:** a missing secret key fails at startup.
+- **JSON logs with request IDs** (`X-Request-ID`), with upstream IDs validated to block log injection.
+- **Tooling:** Docker Compose, GitHub Actions, ruff, mypy strict.
+
+## Slice 1: authentication
+- Django's built-in login and logout views plus a sign-up form that calls the `register_user` service.
+- Case-insensitive login ("neelv" logs into "NeelV"). Tradeoff: that query can't use the lowercase index.
+
+## Slice 2: categories, topics, lists
+- 5 fixed categories seeded by a data migration (reversible).
+- **Topics:** one category each, unique per category ignoring case, outlive their creator
+  (`SET_NULL`); `PROTECT` stops deleting anything in use.
+- **Visibility in one place:** `List.objects.visible_to(user)`. Private by default; hidden lists
+  return 404, not 403, so their existence isn't revealed.
+- One list per topic per user.
+
+## Slice 3: items and entries
+- **Shared items** (two people logging one restaurant point at one row), deduplicated in code, not
+  by a DB constraint, because same-name things can be different ("Dune" 1984 vs 2021).
+- Entries: whole-star rating 1-5 (DB check constraint), optional review, date defaults to today.
+- Owner-only edit and delete; deletes are POST-only; other users get 404.
+- Edit list (public/private only) and delete list.
+
+## Slice 4: topic suggestions (trigram)
+- `suggest_topics(query, category)`: `pg_trgm` similarity >= 0.3, own category first, and only
+  topics with a public list (privacy rule).
+- Two-step "Did you mean" form; only a suggested topic can be picked (blocks tampered ids).
+- Every decision logged in `TopicSearch` (query, suggestions, outcome), which gives the topic
+  reuse rate metric.
+
+## Slice 5: deploy
+- Multi-stage Dockerfile (`dev` for Compose, `prod` with gunicorn, non-root, `collectstatic`).
+- Render free web service from `render.yaml`, deploying only after CI passes; Neon free Postgres
+  (Render's free DB is deleted after 30 days).
+- WhiteNoise for static files; HTTPS-only cookies in production.
+- Fixed the start command with `bin/render-start.sh` after Render mangled an inline `sh -c`.
+- The site root redirects to your lists (logged-out visitors go to login).
+
+## Slice 6: suggestion eval
+- 80 fixed cases over 30 seeded topics: typos, variants, synonyms, abbreviations, and "should be new".
+- Runs as a pytest test (empty DB, so reproducible) and fails if scores drop below the baseline.
+- **Trigram baseline:** top-1 75.0%, top-3 76.7%; typos and variants 100%, synonyms 47.4%,
+  abbreviations 33.3%; false suggestions on "new" cases 40.0%.
+- Takeaway: trigrams handle spelling but not meaning. Embeddings should fix synonyms without
+  raising false suggestions.
+
+## Concepts to be able to explain
+- Why a custom User model has to come before the first migration.
+- App rules vs database constraints, and why both (friendly errors vs guarantees).
+- UUID vs sequential ids: when guessing ids matters (users) and when it doesn't (lists).
+- 404 vs 403 for private resources.
+- One visibility method vs per-view checks vs a default manager vs Postgres row-level security.
+- Shared vs per-list items, and why dedupe is in code for items but in the DB for topics.
+- Trigram similarity: what it catches (typos) and misses (synonyms).
+- Offline eval: top-k accuracy, false-suggestion rate, per-kind breakdown, pinned baseline.
+- Deliberate breaks: breaking code on purpose to prove a test catches it.
+- Twelve-factor config, structured logging, request IDs, log injection.
+- Multi-stage Docker builds, deploy-after-CI, free-plan tradeoffs (sleeping services, limits).
+
+## Mistakes worth remembering (details in the AI log)
+- Subscripted Django generics (`ModelForm[Entry]`) crash at runtime without `django-stubs-ext`.
+- Field validators run before `Model.clean()`, so normalizing input in `clean()` comes too late.
+- `Form(request.POST or None)` never saves a form submitted empty (an unticked only checkbox).
+- Manifest static storage crashes pages when `collectstatic` hasn't run (every test run).
+- A deliberate break that crashes proves nothing; it has to fail for the right reason.
+
+## Next
+- Phase 2: pgvector plus an embedding model, scored by the same eval (needs a go-ahead first).
+- UI: logbook style, hand-written CSS (proposed, not started).
+- Later: a groups feature with per-group roles (that's where RBAC belongs).

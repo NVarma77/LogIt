@@ -2,6 +2,28 @@
 
 What Claude did, what Neel reviewed or rewrote, and what Claude got wrong. Newest first.
 
+## 2026-12-24 — Slice 6: topic-suggestion eval and the trigram baseline
+
+**Neel decided**
+- Build the eval before any embedding code, using seeded fixture topics rather than production data.
+
+**Claude did**
+- `apps/search/eval_set.json`: 30 topics, 80 cases (60 expected matches: typos, variants,
+  synonyms, abbreviations; 20 "should create new"). Claude wrote all the cases before running
+  anything, so they weren't adjusted to fit the results.
+- `apps/search/evaluation.py` (seed, run, score, report) and `tests/test_eval.py`, which pins the
+  baseline. Changed plan: a pytest test instead of the management command first proposed, because
+  pytest's empty database makes scores reproducible. ADR 008.
+
+**Verified (real results)**
+- 70 tests passed (2 new); ruff, ruff format, mypy, `makemigrations --check` clean (in Docker).
+- Trigram baseline: top-1 75.0%, top-3 76.7%; top-3 100% on typos and variants, 47.4% on
+  synonyms, 33.3% on abbreviations; false-suggestion rate 40.0%.
+- Deliberate break: threshold 0.3 -> 0.5 drops top-1 to 55% and the baseline test fails. Restored.
+
+**Not reviewed yet**
+- Neel hasn't reviewed the 80 cases. Some "new" labels are debatable ("Food Trucks", "Pixar Movies").
+
 ## 2026-12-07 — Slice 5: production image and Render deploy setup
 
 **Neel decided**

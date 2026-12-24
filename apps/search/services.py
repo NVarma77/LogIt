@@ -5,7 +5,7 @@ from apps.catalog.models import Category, Topic
 from apps.lists.models import List
 from apps.search.models import TopicSearch
 
-# Postgres's default for pg_trgm. The eval (Slice 5) tunes it.
+# Postgres's default for pg_trgm. Scored by the eval (ADR 008).
 SIMILARITY_THRESHOLD = 0.3
 
 
