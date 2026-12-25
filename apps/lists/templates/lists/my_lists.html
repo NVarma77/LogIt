@@ -2,15 +2,23 @@
 {% block title %}My lists{% endblock %}
 {% block content %}
   <h1>My lists</h1>
-  <p><a href="{% url 'new_list' %}">New list</a></p>
-  <ul>
+  <h2>Start a new list</h2>
+  <form class="card" method="post" action="{% url 'new_list' %}">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <button>Create list</button>
+  </form>
+  <ul class="lists">
     {% for list in lists %}
       <li>
-        <a href="{% url 'list_detail' list.pk %}">{{ list.topic }}</a>
-        ({{ list.topic.category }}, {{ list.is_public|yesno:"public,private" }})
+        <a class="card" href="{% url 'list_detail' list.pk %}">
+          <span class="chip">{{ list.topic.category }}</span>
+          <strong>{{ list.topic }}</strong>
+          <span class="muted">{{ list.entry_count }} logged · {{ list.is_public|yesno:"public,private" }}</span>
+        </a>
       </li>
     {% empty %}
-      <li>No lists yet.</li>
+      <li class="muted">No lists yet. Start your first one above.</li>
     {% endfor %}
   </ul>
 {% endblock %}

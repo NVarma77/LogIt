@@ -1,24 +1,23 @@
 {% extends "base.html" %}
 {% block title %}New list{% endblock %}
 {% block content %}
+  <p><a class="muted" href="{% url 'my_lists' %}">← My lists</a></p>
   <h1>New list</h1>
-  <form method="post">
+  <form class="card" method="post">
     {% csrf_token %}
-    {{ form.as_p }}
+    {{ form.as_div }}
     {% if suggestions %}
-      <p>Did you mean:</p>
-      {% for topic in suggestions %}
-        <button type="submit" name="choice" value="{{ topic.pk }}">
-          {{ topic.name }} ({{ topic.category }})
-        </button>
-      {% endfor %}
-      <p>
-        <button type="submit" name="choice" value="new">
-          Create "{{ form.cleaned_data.topic }}" as a new topic
-        </button>
-      </p>
+      <div>
+        <strong>Did you mean:</strong>
+        <p class="choices">
+          {% for topic in suggestions %}
+            <button class="quiet" name="choice" value="{{ topic.pk }}">{{ topic.name }} ({{ topic.category }})</button>
+          {% endfor %}
+        </p>
+      </div>
+      <button name="choice" value="new">Create "{{ form.cleaned_data.topic }}" as a new topic</button>
     {% else %}
-      <button type="submit">Create</button>
+      <button>Create list</button>
     {% endif %}
   </form>
 {% endblock %}

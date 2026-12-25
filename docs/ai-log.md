@@ -2,6 +2,52 @@
 
 What Claude did, what Neel reviewed or rewrote, and what Claude got wrong. Newest first.
 
+## 2026-12-24 — Slice 7: the dark UI and its animations
+
+**Neel decided**
+- Dark, fun, and snappy; fairly minimal, without overdoing that. Creating or updating a list should
+  feel satisfying. Saw a mockup before any code.
+- A top-3 podium on every list that new entries rise onto: Krillion's "deep cut" in reverse.
+  Crowns and switchable scoring styles wait.
+
+**Claude did**
+- One hand-written stylesheet, Figtree served by the app, and new markup in all 9 templates. ADR 009.
+- Rating stars and category pills made from plain radio buttons, with no JavaScript.
+- "Start a new list" and "Log something" now sit on the pages they belong to. The list page shows
+  the count, average, and top 3; My lists is newest first with entry counts.
+- A message after every change, and CSS animations. Their timings come from research into how other
+  apps do it.
+
+**Verified (real results)**
+- 80 tests passed (10 new); ruff, ruff format, mypy, `makemigrations --check` clean (in Docker).
+- 19 deliberate breaks, each in its own copy of the project (podium upside down, ties the wrong way
+  round, log form shown to visitors, stylesheet typo, each message removed, ...): all caught by the
+  test meant for them.
+- Production image, debug off: logged in and logged an entry. Stylesheet and font are served under
+  hashed names, the new entry is marked once and not after a refresh, and HTML typed into an item
+  name is escaped.
+- Clicked through in Chrome: log in, stars by mouse and arrow keys, logging, a duplicate item,
+  "Did you mean". 13 pages at 320, 375, and 768 px: none scroll sideways.
+- Stepped through the podium animation frame by frame in Chrome, and again in Safari's engine. With
+  reduced motion switched on, nothing moves and the message still shows.
+- **Not checked:** a real phone, Firefox.
+
+**Claude got wrong**
+- Layout bugs that passed every test and only showed up by looking: 2nd and 3rd place came out the
+  same height once names wrapped, the podium ran off a 320 px screen, "Nothing logged yet" was
+  squeezed into the date column, and "Did you mean" buttons touched each other. All fixed.
+- In the first version of the podium animation, entries waiting to be knocked down already showed
+  their new numbers. Found by stepping through it.
+- An older test checked that visitors don't see "Add entry". The redesign removed those words for
+  everyone, so it kept passing while proving nothing. It now looks for the form's address.
+
+**Not reviewed yet**
+- Neel tried the app and likes how it looks, but hasn't gone through the code, or commented on three
+  choices: no JavaScript, serving the font ourselves, and newer entries winning ties (which means a
+  new 5-star entry nearly always takes 1st place).
+- The date box starts on the server's (UTC) date, so on a US evening it already says tomorrow. Not
+  new, not fixed.
+
 ## 2026-12-24 — Slice 6: topic-suggestion eval and the trigram baseline
 
 **Neel decided**

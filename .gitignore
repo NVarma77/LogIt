@@ -9,3 +9,4 @@ __pycache__/
 staticfiles/
 .neon
 .env.local
+docs/notes/ideas.md

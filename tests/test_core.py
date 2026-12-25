@@ -1,7 +1,9 @@
 import json
 import logging
+import re
 
 import pytest
+from django.contrib.staticfiles import finders
 from django.db import connection
 from django.test import Client
 from structlog.stdlib import ProcessorFormatter
@@ -50,3 +52,10 @@ def test_page_with_static_files_renders(client: Client) -> None:
     response = client.get("/admin/login/")
     assert response.status_code == 200
     assert "/static/admin/css/base.css" in response.content.decode()
+
+
+def test_stylesheet_in_base_page_exists(client: Client) -> None:
+    """A wrong path is only a missing style here, but in production it breaks every page."""
+    page = client.get("/login/").content.decode()
+    stylesheet = re.search(r'<link rel="stylesheet" href="/static/([^"]+)"', page)
+    assert stylesheet and finders.find(stylesheet[1])

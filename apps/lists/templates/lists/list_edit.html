@@ -1,14 +1,15 @@
 {% extends "base.html" %}
 {% block title %}Edit {{ list.topic }}{% endblock %}
 {% block content %}
+  <p><a class="muted" href="{% url 'list_detail' list.pk %}">← {{ list.topic }}</a></p>
   <h1>Edit {{ list.topic }}</h1>
-  <form method="post">
+  <form class="card" method="post">
     {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Save</button>
+    {{ form.as_div }}
+    <button>Save</button>
   </form>
   <form method="post" action="{% url 'delete_list' list.pk %}">
-    {% csrf_token %}<button type="submit">Delete list and all its entries</button>
+    {% csrf_token %}
+    <p><button class="quiet">Delete list and all its entries</button></p>
   </form>
-  <p><a href="{% url 'list_detail' list.pk %}">Back to list</a></p>
 {% endblock %}

@@ -1,5 +1,7 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
+from django.db.models import Count
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -20,8 +22,14 @@ class AuthenticatedRequest(HttpRequest):
 
 @login_required
 def my_lists(request: AuthenticatedRequest) -> HttpResponse:
-    lists = List.objects.filter(owner=request.user).select_related("topic__category")
-    return render(request, "lists/my_lists.html", {"lists": lists})
+    lists = (
+        List.objects.filter(owner=request.user)
+        .select_related("topic__category")
+        .annotate(entry_count=Count("entry"))
+        .order_by("-created_at")
+    )
+    # The form posts to new_list, which also shows any errors and suggestions.
+    return render(request, "lists/my_lists.html", {"lists": lists, "form": NewListForm()})
 
 
 @login_required
@@ -50,6 +58,8 @@ def new_list(request: AuthenticatedRequest) -> HttpResponse:
             except ValidationError as e:
                 form.add_error(None, e)
             else:
+                text = f"{created.topic} is ready. Log your first one below."
+                messages.success(request, text, extra_tags="created")
                 return redirect("list_detail", pk=created.pk)
     return render(request, "lists/new_list.html", {"form": form, "suggestions": suggestions})
 
@@ -59,12 +69,23 @@ def list_detail(request: HttpRequest, pk: int) -> HttpResponse:
     the_list = get_object_or_404(
         List.objects.visible_to(request.user).select_related("owner", "topic__category"), pk=pk
     )
-    entries = Entry.objects.filter(list=the_list).select_related("item").order_by("-date")
-    is_owner = the_list.owner == request.user
+    entries = Entry.objects.filter(list=the_list).select_related("item").order_by("-date", "-pk")
+    # sorted() keeps equal ratings in their original order, so the newer entry wins a tie.
+    top3 = sorted(entries, key=lambda e: e.rating, reverse=True)[:3]
+    average = sum(e.rating for e in entries) / len(entries) if entries else None
     return render(
         request,
         "lists/list_detail.html",
-        {"list": the_list, "entries": entries, "is_owner": is_owner},
+        {
+            "list": the_list,
+            "entries": entries,
+            "top3": top3,
+            "average": average,
+            # new_entry leaves this note. Taking it out means the entry is only animated once.
+            "just_logged": request.session.pop("just_logged", None),
+            "is_owner": the_list.owner == request.user,
+            "form": AddEntryForm(),  # Posts to new_entry, which also shows any errors.
+        },
     )
 
 
@@ -79,6 +100,7 @@ def edit_list(request: AuthenticatedRequest, pk: int) -> HttpResponse:
     form = ListSettingsForm(data, instance=the_list)
     if request.method == "POST" and form.is_valid():
         form.save()
+        messages.success(request, "Saved.")
         return redirect("list_detail", pk=the_list.pk)
     return render(request, "lists/list_edit.html", {"form": form, "list": the_list})
 
@@ -87,7 +109,9 @@ def edit_list(request: AuthenticatedRequest, pk: int) -> HttpResponse:
 @require_POST
 def delete_list(request: AuthenticatedRequest, pk: int) -> HttpResponse:
     # Deletes its entries too; the topic and items stay, since others may use them.
-    get_object_or_404(List, pk=pk, owner=request.user).delete()
+    the_list = get_object_or_404(List, pk=pk, owner=request.user)
+    the_list.delete()
+    messages.success(request, f"Deleted {the_list.topic}.")
     return redirect("my_lists")
 
 
@@ -97,7 +121,7 @@ def new_entry(request: AuthenticatedRequest, pk: int) -> HttpResponse:
     form = AddEntryForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         try:
-            add_entry(
+            entry = add_entry(
                 the_list=the_list,
                 item_name=form.cleaned_data["item"],
                 rating=form.cleaned_data["rating"],
@@ -107,6 +131,8 @@ def new_entry(request: AuthenticatedRequest, pk: int) -> HttpResponse:
         except ValidationError as e:
             form.add_error(None, e)
         else:
+            messages.success(request, f"Logged {entry.item}.")
+            request.session["just_logged"] = entry.pk
             return redirect("list_detail", pk=the_list.pk)
     return render(request, "lists/entry_form.html", {"form": form, "list": the_list})
 
@@ -117,6 +143,7 @@ def edit_entry(request: AuthenticatedRequest, pk: int) -> HttpResponse:
     form = EntryForm(request.POST or None, instance=entry)
     if request.method == "POST" and form.is_valid():
         form.save()
+        messages.success(request, "Saved.")
         return redirect("list_detail", pk=entry.list_id)
     return render(
         request, "lists/entry_form.html", {"form": form, "list": entry.list, "entry": entry}
@@ -128,4 +155,5 @@ def edit_entry(request: AuthenticatedRequest, pk: int) -> HttpResponse:
 def delete_entry(request: AuthenticatedRequest, pk: int) -> HttpResponse:
     entry = get_object_or_404(Entry, pk=pk, list__owner=request.user)
     entry.delete()
+    messages.success(request, f"Deleted {entry.item}.")
     return redirect("list_detail", pk=entry.list_id)

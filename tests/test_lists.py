@@ -1,3 +1,5 @@
+import datetime
+
 import pytest
 from django.contrib.auth.models import AnonymousUser
 from django.core.exceptions import ValidationError
@@ -7,7 +9,7 @@ from apps.accounts.models import User
 from apps.accounts.services import register_user
 from apps.catalog.models import Category
 from apps.lists.models import List
-from apps.lists.services import create_list
+from apps.lists.services import add_entry, create_list
 
 pytestmark = pytest.mark.django_db
 
@@ -90,6 +92,15 @@ def test_my_lists_shows_only_mine(client: Client, owner: User, other: User) -> N
     page = client.get("/lists/").content.decode()
     assert "Mine" in page
     assert "Theirs" not in page
+
+
+def test_my_lists_is_newest_first_with_entry_counts(client: Client, owner: User) -> None:
+    older, newer = make_list(owner, "Older"), make_list(owner, "Newer")
+    today = datetime.date.today()
+    add_entry(the_list=older, item_name="Blue Bottle", rating=4, review="", date=today)
+    client.force_login(owner)
+    lists = client.get("/lists/").context["lists"]
+    assert [(a_list, a_list.entry_count) for a_list in lists] == [(newer, 0), (older, 1)]
 
 
 @pytest.mark.parametrize("url", ["/lists/", "/lists/new/"])

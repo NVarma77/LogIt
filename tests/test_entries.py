@@ -9,6 +9,7 @@ from apps.accounts.services import register_user
 from apps.catalog.models import Category, Item, Topic
 from apps.lists.models import Entry, List
 from apps.lists.services import add_entry, create_list
+from apps.lists.templatetags.ratings import stars
 
 pytestmark = pytest.mark.django_db
 
@@ -48,6 +49,42 @@ def test_add_entry_page(client: Client, owner: User) -> None:
     assert (entry.item.name, entry.rating, entry.review) == ("Dune", 5, "Great.")
     assert entry.item.category.name == "Books"  # Items live in the list's category.
     assert "Dune" in client.get(f"/lists/{the_list.pk}/").content.decode()
+
+
+def test_new_entry_is_announced_and_marked_once(client: Client, owner: User) -> None:
+    the_list = make_list(owner)
+    client.force_login(owner)
+    first = client.post(f"/lists/{the_list.pk}/entries/new/", entry_data(), follow=True)
+    assert "Logged Dune." in first.content.decode()
+    assert '<li class="new">' in first.content.decode()
+    again = client.get(f"/lists/{the_list.pk}/").content.decode()
+    assert "Logged Dune." not in again
+    assert 'class="new"' not in again
+
+
+def test_new_top_3_entry_is_marked_on_the_podium(client: Client, owner: User) -> None:
+    the_list = make_list(owner)
+    make_entry(the_list, "Emma", 3)
+    make_entry(the_list, "Ulysses", 4)
+    client.force_login(owner)
+    page = client.post(f"/lists/{the_list.pk}/entries/new/", entry_data(), follow=True)
+    assert page.content.decode().count('<li class="card new">') == 1
+
+
+def test_every_change_says_what_happened(client: Client, owner: User) -> None:
+    client.force_login(owner)
+
+    def post(url: str, **data: str) -> str:
+        return client.post(url, data, follow=True).content.decode()
+
+    books = str(Category.objects.get(name="Books").pk)
+    assert "Sci-Fi is ready." in post("/lists/new/", category=books, topic="Sci-Fi")
+    the_list = List.objects.get()
+    entry = make_entry(the_list)
+    assert "Saved." in post(f"/lists/{the_list.pk}/edit/")
+    assert "Saved." in post(f"/entries/{entry.pk}/edit/", rating="4", date="2026-11-01")
+    assert "Deleted Dune." in post(f"/entries/{entry.pk}/delete/")
+    assert "Deleted Sci-Fi." in post(f"/lists/{the_list.pk}/delete/")
 
 
 def test_items_are_shared_between_users(owner: User, other: User) -> None:
@@ -123,7 +160,47 @@ def test_public_list_shows_entries_without_edit_links(
     page = client.get(f"/lists/{the_list.pk}/").content.decode()
     assert "Loved it." in page
     assert "/edit/" not in page
-    assert "Add entry" not in page
+    assert "/entries/new/" not in page  # Where the owner's "Log it" form posts.
+
+
+def test_owner_can_log_from_the_list_page(client: Client, owner: User) -> None:
+    the_list = make_list(owner)
+    client.force_login(owner)
+    page = client.get(f"/lists/{the_list.pk}/").content.decode()
+    assert f'action="/lists/{the_list.pk}/entries/new/"' in page
+
+
+def test_top_3_is_by_rating_and_newer_wins_a_tie(client: Client, owner: User) -> None:
+    the_list = make_list(owner, is_public=True)
+    for day, (item, rating) in enumerate(
+        [("Old four", 4), ("Five", 5), ("New four", 4), ("Three", 3)], start=1
+    ):
+        date = datetime.date(2026, 11, day)
+        add_entry(the_list=the_list, item_name=item, rating=rating, review="", date=date)
+    response = client.get(f"/lists/{the_list.pk}/")
+    assert [e.item.name for e in response.context["top3"]] == ["Five", "New four", "Old four"]
+    assert "Top 3" in response.content.decode()
+
+
+def test_no_top_3_until_there_are_three_entries(client: Client, owner: User) -> None:
+    the_list = make_list(owner, is_public=True)
+    make_entry(the_list, "Dune")
+    make_entry(the_list, "Emma")
+    assert "Top 3" not in client.get(f"/lists/{the_list.pk}/").content.decode()
+
+
+def test_list_page_shows_count_and_average(client: Client, owner: User) -> None:
+    the_list = make_list(owner, is_public=True)
+    for item, rating in [("Dune", 5), ("Emma", 4), ("Ulysses", 4)]:
+        make_entry(the_list, item, rating)
+    page = client.get(f"/lists/{the_list.pk}/").content.decode()
+    assert "<b>3</b> logged" in page
+    assert "<b>4.3</b> average" in page
+
+
+def test_stars() -> None:
+    assert "★★★★☆" in stars(4)
+    assert "4 out of 5" in stars(4)
 
 
 def test_private_list_entries_are_hidden(client: Client, owner: User, other: User) -> None:

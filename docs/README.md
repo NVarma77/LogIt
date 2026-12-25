@@ -5,7 +5,7 @@ the concepts it touched. The product plan is the [main README](../README.md); fu
 in [decisions/](decisions/); the step-by-step record (including mistakes) is [ai-log.md](ai-log.md).
 
 Status (2026-12-24): Phase 1 done and deployed. Phase 2 started: the eval and the trigram
-baseline exist; embeddings are next.
+baseline exist; embeddings are next. The dark UI and its animations are built.
 
 ## Slices at a glance
 
@@ -18,8 +18,9 @@ baseline exist; embeddings are next.
 | 4 | 2026-11-21 | Trigram topic suggestions and the search log | [006](decisions/006-trigram-suggestions.md) |
 | 5 | 2026-12-07 | Production image, deploy to Render + Neon, root redirect | [007](decisions/007-deploy-render.md) |
 | 6 | 2026-12-24 | Offline eval for topic suggestions, trigram baseline | [008](decisions/008-suggestion-eval.md) |
+| 7 | 2026-12-24 | Dark UI, star picker, top-3 podium, animations | [009](decisions/009-dark-ui.md) |
 
-Tests: 70, all passing. CI runs ruff, ruff format, mypy (strict), `makemigrations --check`, pytest.
+Tests: 80, all passing. CI runs ruff, ruff format, mypy (strict), `makemigrations --check`, pytest.
 
 ## Slice 0: foundations
 - **Stack:** Django monolith, server-rendered templates, Postgres 18 from day one (search runs on
@@ -76,6 +77,19 @@ Tests: 70, all passing. CI runs ruff, ruff format, mypy (strict), `makemigration
 - Takeaway: trigrams handle spelling but not meaning. Embeddings should fix synonyms without
   raising false suggestions.
 
+## Slice 7: dark UI and animations
+- One hand-written stylesheet: dark only, one coral accent, no build step, no JavaScript.
+- Rating stars and category pills are ordinary radio buttons with a new look, so keyboards and
+  screen readers still work.
+- New-list and log forms sit on the pages they belong to; the old form pages still handle errors
+  and "Did you mean".
+- List page shows the count, the average, and a top-3 podium (from 3 entries up; newer wins a tie).
+  Nothing about the podium is stored.
+- Every change says what happened ("Logged Dune."), using Django's built-in messages.
+- Animations are CSS only: buttons press in, stars bounce, new things pop in, errors shake. A new
+  top-3 entry rises up the page and knocks the ones it beat down a place. Nothing moves for people
+  who have asked their device for less motion.
+
 ## Concepts to be able to explain
 - Why a custom User model has to come before the first migration.
 - App rules vs database constraints, and why both (friendly errors vs guarantees).
@@ -86,6 +100,11 @@ Tests: 70, all passing. CI runs ruff, ruff format, mypy (strict), `makemigration
 - Trigram similarity: what it catches (typos) and misses (synonyms).
 - Offline eval: top-k accuracy, false-suggestion rate, per-kind breakdown, pinned baseline.
 - Deliberate breaks: breaking code on purpose to prove a test catches it.
+- Restyling real radio buttons instead of building a custom control, and what `:has()` does.
+- Contrast ratios: 4.5:1 for text, 3:1 for form controls.
+- Redirecting after a form is sent, and handing the next page a one-time note through the session.
+- Hashed static file names: why a file can be cached for years and still update right away.
+- Working something out on read (top 3) vs storing it: never stale, but costs a little per page.
 - Twelve-factor config, structured logging, request IDs, log injection.
 - Multi-stage Docker builds, deploy-after-CI, free-plan tradeoffs (sleeping services, limits).
 
@@ -95,8 +114,9 @@ Tests: 70, all passing. CI runs ruff, ruff format, mypy (strict), `makemigration
 - `Form(request.POST or None)` never saves a form submitted empty (an unticked only checkbox).
 - Manifest static storage crashes pages when `collectstatic` hasn't run (every test run).
 - A deliberate break that crashes proves nothing; it has to fail for the right reason.
+- A test that some words are missing proves nothing once those words are gone for everyone.
+- Passing tests don't mean the page looks right: every layout bug in Slice 7 was found by looking.
 
 ## Next
 - Phase 2: pgvector plus an embedding model, scored by the same eval (needs a go-ahead first).
-- UI: logbook style, hand-written CSS (proposed, not started).
 - Later: a groups feature with per-group roles (that's where RBAC belongs).

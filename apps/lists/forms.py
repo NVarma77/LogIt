@@ -5,7 +5,9 @@ from apps.lists.models import Entry, List
 
 
 class NewListForm(forms.Form):
-    category = forms.ModelChoiceField(queryset=Category.objects.order_by("name"))
+    category = forms.ModelChoiceField(
+        queryset=Category.objects.order_by("name"), widget=forms.RadioSelect
+    )
     topic = forms.CharField(max_length=100)
     is_public = forms.BooleanField(required=False, label="Public")
 
@@ -14,10 +16,23 @@ class EntryForm(forms.ModelForm):  # type: ignore[type-arg]
     class Meta:
         model = Entry
         fields = ["rating", "review", "date"]
+        widgets = {
+            # app.css draws these radio buttons as stars.
+            "rating": forms.RadioSelect(
+                choices=[
+                    (1, "1 star"),
+                    (2, "2 stars"),
+                    (3, "3 stars"),
+                    (4, "4 stars"),
+                    (5, "5 stars"),
+                ]
+            ),
+            "date": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+        }
 
 
 class AddEntryForm(EntryForm):
-    item = forms.CharField(max_length=200)
+    item = forms.CharField(max_length=200, label="What was it?")
     field_order = ["item", "rating", "review", "date"]
 
 

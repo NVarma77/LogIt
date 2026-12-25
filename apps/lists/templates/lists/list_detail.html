@@ -1,26 +1,60 @@
 {% extends "base.html" %}
+{% load ratings %}
 {% block title %}{{ list.topic }}{% endblock %}
 {% block content %}
+  <span class="chip">{{ list.topic.category }}</span>
   <h1>{{ list.topic }}</h1>
-  <p>
-    {{ list.topic.category }} · by {{ list.owner.username }} ·
-    {{ list.is_public|yesno:"public,private" }}
+  <p class="muted">
+    by {{ list.owner.username }} · {{ list.is_public|yesno:"public,private" }}
+    {% if is_owner %}· <a href="{% url 'edit_list' list.pk %}">Edit list</a>{% endif %}
   </p>
-  {% if is_owner %}
-    <p>
-      <a href="{% url 'new_entry' list.pk %}">Add entry</a> ·
-      <a href="{% url 'edit_list' list.pk %}">Edit list</a>
+
+  {% if entries %}
+    <p class="stats">
+      <span{% if just_logged %} class="new"{% endif %}><b>{{ entries|length }}</b> logged</span>
+      <span><b>{{ average|floatformat:1 }}</b> average</span>
     </p>
   {% endif %}
-  <ul>
-    {% for entry in entries %}
-      <li>
-        <strong>{{ entry.item }}</strong> · {{ entry.rating }}/5 · {{ entry.date }}
-        {% if is_owner %}<a href="{% url 'edit_entry' entry.pk %}">Edit</a>{% endif %}
-        {% if entry.review %}<p>{{ entry.review }}</p>{% endif %}
-      </li>
-    {% empty %}
-      <li>Nothing logged yet.</li>
-    {% endfor %}
-  </ul>
+
+  {% if top3|length == 3 %}
+    <h2>Top 3</h2>
+    <ol class="podium">
+      {% for entry in top3 %}
+        <li class="card{% if entry.pk == just_logged %} new{% endif %}">
+          <b>{{ forloop.counter }}</b>
+          <strong>{{ entry.item }}</strong>
+          {{ entry.rating|stars }}
+        </li>
+      {% endfor %}
+    </ol>
+  {% endif %}
+
+  {% if is_owner %}
+    <h2>Log something</h2>
+    <form class="card" method="post" action="{% url 'new_entry' list.pk %}">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <button>Log it</button>
+    </form>
+  {% endif %}
+
+  <h2>Diary</h2>
+  {% if entries %}
+    <ol class="diary">
+      {% for entry in entries %}
+        <li{% if entry.pk == just_logged %} class="new"{% endif %}>
+          <time datetime="{{ entry.date|date:'Y-m-d' }}">
+            {{ entry.date|date:"M Y" }} <b>{{ entry.date|date:"j" }}</b>
+          </time>
+          <div>
+            <strong>{{ entry.item }}</strong> {{ entry.rating|stars }}
+            {% if entry.review %}<p>{{ entry.review }}</p>{% endif %}
+          </div>
+          {% if is_owner %}<a class="muted" href="{% url 'edit_entry' entry.pk %}">Edit</a>{% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  {% else %}
+    <p class="muted">Nothing logged yet.</p>
+  {% endif %}
 {% endblock %}
