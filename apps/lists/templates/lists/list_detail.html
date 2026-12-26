@@ -38,6 +38,30 @@
     </form>
   {% endif %}
 
+  {% if is_owner or queue %}
+    <h2 id="to-try">To try</h2>
+    {% if is_owner %}
+      <form class="quick-add" method="post" action="{% url 'new_to_try' list.pk %}">
+        {% csrf_token %}
+        {{ to_try_form.as_div }}
+        <button>Add</button>
+      </form>
+    {% endif %}
+    <ul class="queue">
+      {% for to_try in queue %}
+        <li{% if to_try.pk == just_queued %} class="new"{% endif %}>
+          <strong>{{ to_try.item }}</strong>
+          {% if is_owner %}
+            <a href="{% url 'new_entry' list.pk %}?item={{ to_try.item.name|urlencode }}">Rate it</a>
+            <form method="post" action="{% url 'delete_to_try' to_try.pk %}">
+              {% csrf_token %}<button aria-label="Remove {{ to_try.item }}">✕</button>
+            </form>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
   <h2>Diary</h2>
   {% if entries %}
     <ol class="diary">

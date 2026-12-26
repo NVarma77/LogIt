@@ -4,8 +4,8 @@ A record of everything built in LogIt so far: what each slice did, the decisions
 the concepts it touched. The product plan is the [main README](../README.md); full reasoning is
 in [decisions/](decisions/); the step-by-step record (including mistakes) is [ai-log.md](ai-log.md).
 
-Status (2026-12-24): Phase 1 done and deployed. Phase 2 started: the eval and the trigram
-baseline exist; embeddings are next. The dark UI and its animations are built.
+Status (2026-12-25): Phase 1 done and [live](https://logit-jmv1.onrender.com/). Phase 2 started: the
+eval and the trigram baseline exist; embeddings are next. The dark UI and the to-try queue are built.
 
 ## Slices at a glance
 
@@ -19,8 +19,9 @@ baseline exist; embeddings are next. The dark UI and its animations are built.
 | 5 | 2026-12-07 | Production image, deploy to Render + Neon, root redirect | [007](decisions/007-deploy-render.md) |
 | 6 | 2026-12-24 | Offline eval for topic suggestions, trigram baseline | [008](decisions/008-suggestion-eval.md) |
 | 7 | 2026-12-24 | Dark UI, star picker, top-3 podium, animations | [009](decisions/009-dark-ui.md) |
+| 8 | 2026-12-25 | To-try queue on each list, `created_at` on entries and topics | [010](decisions/010-to-try-queue.md) |
 
-Tests: 80, all passing. CI runs ruff, ruff format, mypy (strict), `makemigrations --check`, pytest.
+Tests: 94, all passing. CI runs ruff, ruff format, mypy (strict), `makemigrations --check`, pytest.
 
 ## Slice 0: foundations
 - **Stack:** Django monolith, server-rendered templates, Postgres 18 from day one (search runs on
@@ -90,6 +91,15 @@ Tests: 80, all passing. CI runs ruff, ruff format, mypy (strict), `makemigration
   top-3 entry rises up the page and knocks the ones it beat down a place. Nothing moves for people
   who have asked their device for less motion.
 
+## Slice 8: to-try queue
+- Each list has a "To try" section for things to get to later. "Rate it" opens the log form with the
+  name filled in.
+- Logging something takes it off that list's queue, however it was logged. That rule lives in one
+  place, `add_entry`, in the same transaction.
+- A separate table, so every entry still has a rating and averages never have to skip blanks.
+- The queue is as public as its list; only the owner can add or remove.
+- `created_at` on entries and topics, for later "this week" counts. Older rows stay empty.
+
 ## Concepts to be able to explain
 - Why a custom User model has to come before the first migration.
 - App rules vs database constraints, and why both (friendly errors vs guarantees).
@@ -105,6 +115,9 @@ Tests: 80, all passing. CI runs ruff, ruff format, mypy (strict), `makemigration
 - Redirecting after a form is sent, and handing the next page a one-time note through the session.
 - Hashed static file names: why a file can be cached for years and still update right away.
 - Working something out on read (top 3) vs storing it: never stale, but costs a little per page.
+- A rule that spans two tables (queued or logged, never both): code can check it, a constraint can't.
+- Adding a column to a live app: old rows stay empty, and the old version can keep saving entries
+  while the new one starts.
 - Twelve-factor config, structured logging, request IDs, log injection.
 - Multi-stage Docker builds, deploy-after-CI, free-plan tradeoffs (sleeping services, limits).
 
@@ -116,6 +129,8 @@ Tests: 80, all passing. CI runs ruff, ruff format, mypy (strict), `makemigration
 - A deliberate break that crashes proves nothing; it has to fail for the right reason.
 - A test that some words are missing proves nothing once those words are gone for everyone.
 - Passing tests don't mean the page looks right: every layout bug in Slice 7 was found by looking.
+- Adding an `auto_now_add` column gives every old row the time of the migration, even if the column
+  can be empty. Tests start with an empty database, so only trying it on real data showed it.
 
 ## Next
 - Phase 2: pgvector plus an embedding model, scored by the same eval (needs a go-ahead first).

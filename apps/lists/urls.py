@@ -11,4 +11,6 @@ urlpatterns = [
     path("lists/<int:pk>/entries/new/", views.new_entry, name="new_entry"),
     path("entries/<int:pk>/edit/", views.edit_entry, name="edit_entry"),
     path("entries/<int:pk>/delete/", views.delete_entry, name="delete_entry"),
+    path("lists/<int:pk>/to-try/new/", views.new_to_try, name="new_to_try"),
+    path("to-try/<int:pk>/delete/", views.delete_to_try, name="delete_to_try"),
 ]

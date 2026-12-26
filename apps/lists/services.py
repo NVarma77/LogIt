@@ -1,11 +1,12 @@
 import datetime
 
+from django.core.exceptions import ValidationError
 from django.db import transaction
 
 from apps.accounts.models import User
 from apps.catalog.models import Category, Topic
 from apps.catalog.services import get_or_create_item, get_or_create_topic
-from apps.lists.models import Entry, List
+from apps.lists.models import Entry, List, ToTry
 from apps.search.services import log_topic_search
 
 
@@ -40,12 +41,29 @@ def create_list(
     return new_list
 
 
+@transaction.atomic
 def add_entry(
     *, the_list: List, item_name: str, rating: int, review: str, date: datetime.date
 ) -> Entry:
-    """Log an item on a list; the item is shared and lives in the list's category."""
+    """Log an item on a list; the item is shared and lives in the list's category.
+
+    If it was in the list's to-try queue, it comes off: it's been tried now.
+    """
     item = get_or_create_item(category=the_list.topic.category, name=item_name)
     entry = Entry(list=the_list, item=item, rating=rating, review=review, date=date)
     entry.full_clean()
     entry.save()
+    ToTry.objects.filter(list=the_list, item=item).delete()
     return entry
+
+
+def add_to_try(*, the_list: List, item_name: str) -> ToTry:
+    """Queue an item for later. Raises ValidationError if it's already queued or logged."""
+    item = get_or_create_item(category=the_list.topic.category, name=item_name)
+    # Checked here because a database constraint can only look at its own table.
+    if Entry.objects.filter(list=the_list, item=item).exists():
+        raise ValidationError("You've already logged this one.")
+    to_try = ToTry(list=the_list, item=item)
+    to_try.full_clean()
+    to_try.save()
+    return to_try

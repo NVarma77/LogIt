@@ -4,13 +4,14 @@ from django.core.exceptions import ValidationError
 from django.db.models import Count
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from apps.accounts.models import User
 from apps.catalog.services import find_topic
-from apps.lists.forms import AddEntryForm, EntryForm, ListSettingsForm, NewListForm
-from apps.lists.models import Entry, List
-from apps.lists.services import add_entry, create_list
+from apps.lists.forms import AddEntryForm, EntryForm, ListSettingsForm, NewListForm, ToTryForm
+from apps.lists.models import Entry, List, ToTry
+from apps.lists.services import add_entry, add_to_try, create_list
 from apps.search.services import suggest_topics
 
 
@@ -73,6 +74,7 @@ def list_detail(request: HttpRequest, pk: int) -> HttpResponse:
     # sorted() keeps equal ratings in their original order, so the newer entry wins a tie.
     top3 = sorted(entries, key=lambda e: e.rating, reverse=True)[:3]
     average = sum(e.rating for e in entries) / len(entries) if entries else None
+    queue = ToTry.objects.filter(list=the_list).select_related("item").order_by("-created_at")
     return render(
         request,
         "lists/list_detail.html",
@@ -81,10 +83,15 @@ def list_detail(request: HttpRequest, pk: int) -> HttpResponse:
             "entries": entries,
             "top3": top3,
             "average": average,
-            # new_entry leaves this note. Taking it out means the entry is only animated once.
+            "queue": queue,
+            # new_entry and new_to_try leave these notes. Taking them out means the new row is
+            # only animated once.
             "just_logged": request.session.pop("just_logged", None),
+            "just_queued": request.session.pop("just_queued", None),
             "is_owner": the_list.owner == request.user,
-            "form": AddEntryForm(),  # Posts to new_entry, which also shows any errors.
+            # These post to new_entry and new_to_try, which also show any errors.
+            "form": AddEntryForm(),
+            "to_try_form": ToTryForm(),
         },
     )
 
@@ -108,7 +115,7 @@ def edit_list(request: AuthenticatedRequest, pk: int) -> HttpResponse:
 @login_required
 @require_POST
 def delete_list(request: AuthenticatedRequest, pk: int) -> HttpResponse:
-    # Deletes its entries too; the topic and items stay, since others may use them.
+    # Deletes its entries and queue too; the topic and items stay, since others may use them.
     the_list = get_object_or_404(List, pk=pk, owner=request.user)
     the_list.delete()
     messages.success(request, f"Deleted {the_list.topic}.")
@@ -118,7 +125,8 @@ def delete_list(request: AuthenticatedRequest, pk: int) -> HttpResponse:
 @login_required
 def new_entry(request: AuthenticatedRequest, pk: int) -> HttpResponse:
     the_list = get_object_or_404(List, pk=pk, owner=request.user)
-    form = AddEntryForm(request.POST or None)
+    # "Rate it" in the queue links here with ?item=..., so the name is already filled in.
+    form = AddEntryForm(request.POST or None, initial={"item": request.GET.get("item")})
     if request.method == "POST" and form.is_valid():
         try:
             entry = add_entry(
@@ -157,3 +165,33 @@ def delete_entry(request: AuthenticatedRequest, pk: int) -> HttpResponse:
     entry.delete()
     messages.success(request, f"Deleted {entry.item}.")
     return redirect("list_detail", pk=entry.list_id)
+
+
+def to_try_section(the_list: List) -> str:
+    """The list page, scrolled to the queue, so adding or removing keeps your place."""
+    return reverse("list_detail", args=[the_list.pk], fragment="to-try")
+
+
+@login_required
+def new_to_try(request: AuthenticatedRequest, pk: int) -> HttpResponse:
+    the_list = get_object_or_404(List, pk=pk, owner=request.user)
+    form = ToTryForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            to_try = add_to_try(the_list=the_list, item_name=form.cleaned_data["to_try"])
+        except ValidationError as e:
+            form.add_error(None, e)
+        else:
+            messages.success(request, f"Added {to_try.item}.")
+            request.session["just_queued"] = to_try.pk
+            return redirect(to_try_section(the_list))
+    return render(request, "lists/to_try_form.html", {"form": form, "list": the_list})
+
+
+@login_required
+@require_POST
+def delete_to_try(request: AuthenticatedRequest, pk: int) -> HttpResponse:
+    to_try = get_object_or_404(ToTry, pk=pk, list__owner=request.user)
+    to_try.delete()
+    messages.success(request, f"Removed {to_try.item}.")
+    return redirect(to_try_section(to_try.list))

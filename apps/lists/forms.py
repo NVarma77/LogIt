@@ -36,6 +36,11 @@ class AddEntryForm(EntryForm):
     field_order = ["item", "rating", "review", "date"]
 
 
+class ToTryForm(forms.Form):
+    # Not called "name": browsers would offer to fill in the user's own name.
+    to_try = forms.CharField(max_length=200, label="What do you want to try?")
+
+
 class ListSettingsForm(forms.ModelForm):  # type: ignore[type-arg]
     class Meta:
         model = List

@@ -10,6 +10,6 @@
   </form>
   <form method="post" action="{% url 'delete_list' list.pk %}">
     {% csrf_token %}
-    <p><button class="quiet">Delete list and all its entries</button></p>
+    <p><button class="quiet">Delete list and everything on it</button></p>
   </form>
 {% endblock %}

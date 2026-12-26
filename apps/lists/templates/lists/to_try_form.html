@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Add something to try{% endblock %}
+{% block content %}
+  <p><a class="muted" href="{% url 'list_detail' list.pk %}">← {{ list.topic }}</a></p>
+  <h1>Add something to try</h1>
+  <form class="card" method="post">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <button>Add</button>
+  </form>
+{% endblock %}

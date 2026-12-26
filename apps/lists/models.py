@@ -47,6 +47,9 @@ class Entry(models.Model):
     rating = models.PositiveSmallIntegerField()
     review = models.TextField(blank=True)
     date = models.DateField(default=datetime.date.today)
+    # When it was logged. `date` is when it happened, and the user can change that one.
+    # Null on entries from before this column existed: nobody knows their real time.
+    created_at = models.DateTimeField(auto_now_add=True, null=True)
 
     class Meta:
         constraints = [
@@ -64,3 +67,23 @@ class Entry(models.Model):
 
     def __str__(self) -> str:
         return f"{self.item} ({self.rating}/5)"
+
+
+class ToTry(models.Model):
+    """Something the owner wants to get to. Logging it takes it off the queue (see add_entry)."""
+
+    list = models.ForeignKey(List, on_delete=models.CASCADE)
+    item = models.ForeignKey(Item, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["list", "item"],
+                name="lists_totry_one_per_item_per_list",
+                violation_error_message="You're already planning to try this one.",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.item} (to try)"

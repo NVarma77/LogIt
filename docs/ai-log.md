@@ -2,6 +2,42 @@
 
 What Claude did, what Neel reviewed or rewrote, and what Claude got wrong. Newest first.
 
+## 2026-12-25 — Slice 8: the to-try queue
+
+**Neel decided**
+- A spot on each list for things to get to later, so they can be rated afterwards. OK'd the new
+  table and the `created_at` columns before any code.
+
+**Claude did**
+- `ToTry` table and `add_to_try`, plus one rule in `add_entry`: logging something takes it off that
+  list's queue. ADR 010.
+- "To try" section on the list page: add, "Rate it", remove. A small page shows any errors.
+- `created_at` on entries and topics. The live link in the README.
+
+**Verified (real results)**
+- 94 tests passed (14 new); ruff, ruff format, mypy, `makemigrations --check` clean (in Docker).
+- 18 deliberate breaks, each in its own copy of the project (logging clears everyone's queue, a
+  failed log isn't rolled back, anyone can remove, `&` in a name cuts the link short, ...): all
+  caught by the test meant for them.
+- Both migrations on a copy of Neel's local database: forward, back, and forward again. Old rows
+  unchanged, their new column empty. The previous version of the code can still log an entry on the
+  new tables, which matters because Render keeps it running while the new one starts.
+- Production image, debug off, started with `bin/render-start.sh`: migrated itself, then added,
+  rated, and logged an item. HTML typed into a name is escaped, and item names aren't in the log.
+- Clicked through in Chrome: a queued item rated 5 stars rises to 1st and leaves the queue; removed
+  a row with only the keyboard. 7 pages at 320, 375, and 768 px: none scroll sideways, even with a
+  200-letter name.
+- **Not checked:** a real phone, Firefox, Safari.
+
+**Claude got wrong**
+- Told Neel that old entries would have no `created_at`. The first migration gave all of them the
+  time it ran: Django fills in `auto_now_add` columns on existing rows, even ones that can be empty.
+  No test could catch it, because tests start with an empty database; trying it on a copy of real
+  data did. Each column is now added plain first, then switched to `auto_now_add`.
+
+**Not reviewed yet**
+- Neel hasn't tried it or read the code. Visitors to a public list can see its queue.
+
 ## 2026-12-24 — Slice 7: the dark UI and its animations
 
 **Neel decided**

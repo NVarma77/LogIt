@@ -3,6 +3,9 @@ For the Human Experience
 
 Rate, review, and list anything. A Letterboxd-style app for everything you experience.
 
+**Live: https://logit-jmv1.onrender.com/** (the free server sleeps when nobody's using it, so the
+first visit can take up to a minute)
+
 (The name is a nod to the ML term "logit", and it also just means "log it".)
 
 
@@ -26,6 +29,7 @@ created, so the topic space stays clean instead of splitting into duplicates
 - List      A user's collection under one topic. Public or private.
 - Item      The thing being rated (a specific movie, restaurant, book, etc.).
 - Entry     A user's rating, review, and date for an item.
+- To try    An item saved on a list for later, not rated yet. Logging it takes it off.
 
 Key design decision: are Items shared across users (two people logging the same
 restaurant point to one Item) or stored separately per list? Shared items make social
