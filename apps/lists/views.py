@@ -7,18 +7,12 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
-from apps.accounts.models import User
+from apps.accounts.requests import AuthenticatedRequest
 from apps.catalog.services import find_topic
 from apps.lists.forms import AddEntryForm, EntryForm, ListSettingsForm, NewListForm, ToTryForm
 from apps.lists.models import Entry, List, ToTry
 from apps.lists.services import add_entry, add_to_try, create_list
 from apps.search.services import suggest_topics
-
-
-class AuthenticatedRequest(HttpRequest):
-    """Type for @login_required views: request.user is always a real User there."""
-
-    user: User
 
 
 @login_required

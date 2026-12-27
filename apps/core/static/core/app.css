@@ -229,6 +229,11 @@ input[type="checkbox"] {
   accent-color: var(--accent);
 }
 
+.helptext {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 .errorlist {
   color: var(--accent);
   font-weight: 600;

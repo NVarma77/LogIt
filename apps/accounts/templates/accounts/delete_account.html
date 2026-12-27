@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Delete account{% endblock %}
+{% block content %}
+  <p><a class="muted" href="{% url 'me' %}">← Account</a></p>
+  <h1>Delete account</h1>
+  <p>This deletes your account, your lists, and everything on them. There's no undo.</p>
+  <p class="muted">
+    The names of topics and items stay, because other people may be using them, but nothing
+    connects them to you.
+  </p>
+  <form class="card" method="post">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <button>Delete my account</button>
+  </form>
+{% endblock %}

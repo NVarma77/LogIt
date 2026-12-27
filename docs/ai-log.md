@@ -2,6 +2,40 @@
 
 What Claude did, what Neel reviewed or rewrote, and what Claude got wrong. Newest first.
 
+## 2026-12-26 — Slice 9: the account page
+
+**Neel decided**
+- Basics before anything else, to prevent scope creep: accounts, lists with topics, editing and
+  deleting, and friends. Every other idea waits.
+- OK'd an account page: change your details and password, or delete your account.
+
+**Claude did**
+- `/me/` for the display name and email, `/me/password/` (Django's own view), and `/me/delete/`. ADR 011.
+- A new email needs the current password. The display name shows next to the username on lists.
+- Logging in and signing up land on My lists now.
+- Fixed a bug from Slice 1 (below). Updated the roadmap: finished boxes ticked, basics first.
+
+**Verified (real results)**
+- 108 tests passed (14 new); ruff, ruff format, mypy, `makemigrations --check` clean (in Docker).
+- 17 deliberate breaks, each in its own copy of the project (deleting without the password, a new
+  email without the password, topics deleted along with their creator, ...): all caught by the test
+  meant for them.
+- Production image, debug off, with two devices logged in: a new password logged out only the other
+  one, and a deleted user's public list returned 404. HTML in a display name is escaped. No passwords
+  or emails in the log.
+- Clicked through in Chrome, including deleting a made-up account. 8 pages at 320, 375, and 768 px:
+  none scroll sideways, even with a 50-letter display name.
+- **Not checked:** a real phone, Firefox, Safari.
+
+**Claude got wrong**
+- Slice 1's sign-up form trimmed spaces off the ends of a password, but login keeps them, so anyone
+  with such a password could never log in. The new test for it fails on the old code.
+- The first test for deleting an account only checked that `/me/` sends you to the login page, which
+  happens to a deleted user anyway. It now checks that the session itself is gone.
+
+**Not reviewed yet**
+- Neel hasn't tried it or read the code.
+
 ## 2026-12-25 — Slice 8: the to-try queue
 
 **Neel decided**

@@ -4,8 +4,9 @@ A record of everything built in LogIt so far: what each slice did, the decisions
 the concepts it touched. The product plan is the [main README](../README.md); full reasoning is
 in [decisions/](decisions/); the step-by-step record (including mistakes) is [ai-log.md](ai-log.md).
 
-Status (2026-12-25): Phase 1 done and [live](https://logit-jmv1.onrender.com/). Phase 2 started: the
-eval and the trigram baseline exist; embeddings are next. The dark UI and the to-try queue are built.
+Status (2026-12-26): Phase 1 done and [live](https://logit-jmv1.onrender.com/). The dark UI, the to-try
+queue, and the account page are built. Next are the missing basics: fixing names, friends, and password
+resets. Phase 2 has its eval and trigram baseline, and waits until those are done.
 
 ## Slices at a glance
 
@@ -20,8 +21,9 @@ eval and the trigram baseline exist; embeddings are next. The dark UI and the to
 | 6 | 2026-12-24 | Offline eval for topic suggestions, trigram baseline | [008](decisions/008-suggestion-eval.md) |
 | 7 | 2026-12-24 | Dark UI, star picker, top-3 podium, animations | [009](decisions/009-dark-ui.md) |
 | 8 | 2026-12-25 | To-try queue on each list, `created_at` on entries and topics | [010](decisions/010-to-try-queue.md) |
+| 9 | 2026-12-26 | Account page: details, password, delete account | [011](decisions/011-account-page.md) |
 
-Tests: 94, all passing. CI runs ruff, ruff format, mypy (strict), `makemigrations --check`, pytest.
+Tests: 108, all passing. CI runs ruff, ruff format, mypy (strict), `makemigrations --check`, pytest.
 
 ## Slice 0: foundations
 - **Stack:** Django monolith, server-rendered templates, Postgres 18 from day one (search runs on
@@ -100,6 +102,14 @@ Tests: 94, all passing. CI runs ruff, ruff format, mypy (strict), `makemigration
 - The queue is as public as its list; only the owner can add or remove.
 - `created_at` on entries and topics, for later "this week" counts. Older rows stay empty.
 
+## Slice 9: account page
+- Change your display name, email, and password, or delete your account. No new tables.
+- A new email needs your current password, because password resets will go to that address.
+- Changing your password logs out your other devices.
+- Deleting removes your lists and everything on them. Topics and items stay for other people.
+- Lists show the display name next to the username, never instead of it.
+- Logging in now lands on My lists.
+
 ## Concepts to be able to explain
 - Why a custom User model has to come before the first migration.
 - App rules vs database constraints, and why both (friendly errors vs guarantees).
@@ -118,6 +128,9 @@ Tests: 94, all passing. CI runs ruff, ruff format, mypy (strict), `makemigration
 - A rule that spans two tables (queued or logged, never both): code can check it, a constraint can't.
 - Adding a column to a live app: old rows stay empty, and the old version can keep saving entries
   while the new one starts.
+- Why a new email needs the password again: the email is where password resets go.
+- How a new password logs out other devices: each session keeps a fingerprint of the password hash.
+- Deleting for real vs marking as deleted, and what other people still need afterwards.
 - Twelve-factor config, structured logging, request IDs, log injection.
 - Multi-stage Docker builds, deploy-after-CI, free-plan tradeoffs (sleeping services, limits).
 
@@ -129,9 +142,13 @@ Tests: 94, all passing. CI runs ruff, ruff format, mypy (strict), `makemigration
 - A deliberate break that crashes proves nothing; it has to fail for the right reason.
 - A test that some words are missing proves nothing once those words are gone for everyone.
 - Passing tests don't mean the page looks right: every layout bug in Slice 7 was found by looking.
+- Django's text fields trim spaces off the ends. Right for names, wrong for passwords: sign-up trimmed
+  them and login didn't, so someone with such a password could never log in.
 - Adding an `auto_now_add` column gives every old row the time of the migration, even if the column
   can be empty. Tests start with an empty database, so only trying it on real data showed it.
 
 ## Next
-- Phase 2: pgvector plus an embedding model, scored by the same eval (needs a go-ahead first).
+- Finish the basics first: fixing names, friends, and password resets (see the
+  [roadmap](../README.md#roadmap)).
+- Later: Phase 2, pgvector plus an embedding model, scored by the same eval (needs a go-ahead first).
 - Later: a groups feature with per-group roles (that's where RBAC belongs).

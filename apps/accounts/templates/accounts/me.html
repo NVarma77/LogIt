@@ -1,6 +1,14 @@
 {% extends "base.html" %}
-{% block title %}{{ user.username }}{% endblock %}
+{% block title %}Account{% endblock %}
 {% block content %}
   <h1>{{ user.username }}</h1>
-  <p class="muted">{{ user.email }}</p>
+  <form class="card" method="post">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <button>Save</button>
+  </form>
+  <p class="muted">
+    <a href="{% url 'change_password' %}">Change password</a> ·
+    <a href="{% url 'delete_account' %}">Delete account</a>
+  </p>
 {% endblock %}

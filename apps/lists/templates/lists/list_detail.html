@@ -5,7 +5,7 @@
   <span class="chip">{{ list.topic.category }}</span>
   <h1>{{ list.topic }}</h1>
   <p class="muted">
-    by {{ list.owner.username }} · {{ list.is_public|yesno:"public,private" }}
+    by {{ list.owner.display_name }} @{{ list.owner.username }} · {{ list.is_public|yesno:"public,private" }}
     {% if is_owner %}· <a href="{% url 'edit_list' list.pk %}">Edit list</a>{% endif %}
   </p>
 

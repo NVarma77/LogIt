@@ -59,29 +59,38 @@ Evaluation:
 ## Roadmap
 
 ### Phase 0: Foundations
-- [ ] Finalize data model (decide shared vs per-list Items)
-- [ ] Choose stack; set up repo, CI, and deployment
-- [ ] Seed the fixed categories
+- [x] Finalize data model (decide shared vs per-list Items)
+- [x] Choose stack; set up repo, CI, and deployment
+- [x] Seed the fixed categories
 
 ### Phase 1: Single-User Core Loop (MVP)
-- [ ] Sign up / log in
-- [ ] Create a list under a category and topic
-- [ ] Add items; rate, review, and date entries
-- [ ] View, edit, and delete your own lists
-- [ ] Basic topic search with plain text / trigram matching
-- [ ] Deploy and start using it daily
+- [x] Sign up / log in
+- [x] Create a list under a category and topic
+- [x] Add items; rate, review, and date entries
+- [x] View, edit, and delete your own lists
+- [x] Basic topic search with plain text / trigram matching
+- [x] Deploy
+- [ ] Use it daily
 Done when: you can log real things for a week without friction.
+
+### Now: finish the basics
+- [x] Account page: edit your details, change your password, delete your account
+- [ ] Reset a forgotten password by email
+- [ ] Fix a name: an entry's item or a list's topic
+- [ ] Friends: profiles, find people, add and remove friends, see their lists
+Done when: a friend can sign up, find you, and use it without your help.
+Phases 2 to 4 wait until then.
 
 ### Phase 2: Embedding-Based Topic Suggestions
 - [ ] Embed topics on creation; store vectors
 - [ ] Nearest-neighbor search + threshold + usage ranking
-- [ ] "Create new topic" fallback
-- [ ] Log every topic search and its outcome (reused vs created)
+- [x] "Create new topic" fallback
+- [x] Log every topic search and its outcome (reused vs created)
 - [ ] Build the eval set; tune threshold; compare 2-3 embedding models
 Done when: top-3 accuracy on the eval set meets a target you set (e.g., 90%).
 
 ### Phase 3: Visibility and Social
-- [ ] Public / private lists, with private topics excluded from suggestions
+- [x] Public / private lists, with private topics excluded from suggestions
 - [ ] Public profiles
 - [ ] Browse public lists by topic
 - [ ] Follow users; activity feed

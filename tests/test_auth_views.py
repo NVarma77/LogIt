@@ -17,7 +17,7 @@ def signup_data(**overrides: str) -> dict[str, str]:
 def test_signup_creates_user_and_logs_in(client: Client) -> None:
     response = client.post("/signup/", signup_data())
     assert response.status_code == 302
-    assert response["Location"] == "/me/"
+    assert response["Location"] == "/lists/"
     assert "neel@example.com" in client.get("/me/").content.decode()
 
 
@@ -45,7 +45,14 @@ def test_login_ignores_username_case(client: Client) -> None:
     register_user(username="NeelV", email="neel@example.com", password=PASSWORD)
     response = client.post("/login/", {"username": "neelv", "password": PASSWORD})
     assert response.status_code == 302
-    assert response["Location"] == "/me/"
+    assert response["Location"] == "/lists/"
+
+
+def test_password_with_spaces_at_the_ends_works(client: Client) -> None:
+    client.post("/signup/", signup_data(password=f" {PASSWORD} "))
+    client.post("/logout/")
+    response = client.post("/login/", {"username": "NeelV", "password": f" {PASSWORD} "})
+    assert response.status_code == 302
 
 
 def test_login_error_does_not_reveal_which_usernames_exist(client: Client) -> None:
