@@ -13,6 +13,10 @@ class NewListForm(forms.Form):
 
 
 class EntryForm(forms.ModelForm):  # type: ignore[type-arg]
+    # Typed as text; services.save_entry finds or creates the shared item.
+    item = forms.CharField(max_length=200, label="What was it?")
+    field_order = ["item", "rating", "review", "date"]
+
     class Meta:
         model = Entry
         fields = ["rating", "review", "date"]
@@ -31,17 +35,16 @@ class EntryForm(forms.ModelForm):  # type: ignore[type-arg]
         }
 
 
-class AddEntryForm(EntryForm):
-    item = forms.CharField(max_length=200, label="What was it?")
-    field_order = ["item", "rating", "review", "date"]
-
-
 class ToTryForm(forms.Form):
     # Not called "name": browsers would offer to fill in the user's own name.
     to_try = forms.CharField(max_length=200, label="What do you want to try?")
 
 
 class ListSettingsForm(forms.ModelForm):  # type: ignore[type-arg]
+    # Typed as text; services.save_list finds or creates the shared topic.
+    topic = forms.CharField(max_length=100)
+    field_order = ["topic", "is_public"]
+
     class Meta:
         model = List
         fields = ["is_public"]

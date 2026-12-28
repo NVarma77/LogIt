@@ -5,7 +5,7 @@ the concepts it touched. The product plan is the [main README](../README.md); fu
 in [decisions/](decisions/); the step-by-step record (including mistakes) is [ai-log.md](ai-log.md).
 
 Status (2026-12-26): Phase 1 done and [live](https://logit-jmv1.onrender.com/). The dark UI, the to-try
-queue, and the account page are built. Next are the missing basics: fixing names, friends, and password
+queue, the account page, and fixing names are built. Next are the last two basics: friends and password
 resets. Phase 2 has its eval and trigram baseline, and waits until those are done.
 
 ## Slices at a glance
@@ -22,8 +22,9 @@ resets. Phase 2 has its eval and trigram baseline, and waits until those are don
 | 7 | 2026-12-24 | Dark UI, star picker, top-3 podium, animations | [009](decisions/009-dark-ui.md) |
 | 8 | 2026-12-25 | To-try queue on each list, `created_at` on entries and topics | [010](decisions/010-to-try-queue.md) |
 | 9 | 2026-12-26 | Account page: details, password, delete account | [011](decisions/011-account-page.md) |
+| 10 | 2026-12-26 | Fix the name of an entry or a list; the date box uses your own date | [012](decisions/012-fixing-names.md), [013](decisions/013-date-box-javascript.md) |
 
-Tests: 108, all passing. CI runs ruff, ruff format, mypy (strict), `makemigrations --check`, pytest.
+Tests: 123, all passing. CI runs ruff, ruff format, mypy (strict), `makemigrations --check`, pytest.
 
 ## Slice 0: foundations
 - **Stack:** Django monolith, server-rendered templates, Postgres 18 from day one (search runs on
@@ -110,6 +111,16 @@ Tests: 108, all passing. CI runs ruff, ruff format, mypy (strict), `makemigratio
 - Lists show the display name next to the username, never instead of it.
 - Logging in now lands on My lists.
 
+## Slice 10: fixing names, and the right date
+- The edit pages have a name box, so a typo no longer means deleting and starting over. No new tables.
+- Items and topics are shared, so a new name moves your entry or list to another one. Nobody else's
+  changes.
+- A new topic name gets the same "Did you mean" check as a new list, within the same category.
+- Fixing only the capitals changes the shared name, but only while nobody else has it on a list.
+- The date box starts on your device's date instead of the server's (UTC). LogIt's first JavaScript,
+  eight lines, and everything still works without it.
+- Fixed an old bug: pressing Enter on "Did you mean" picked the first suggestion.
+
 ## Concepts to be able to explain
 - Why a custom User model has to come before the first migration.
 - App rules vs database constraints, and why both (friendly errors vs guarantees).
@@ -131,6 +142,11 @@ Tests: 108, all passing. CI runs ruff, ruff format, mypy (strict), `makemigratio
 - Why a new email needs the password again: the email is where password resets go.
 - How a new password logs out other devices: each session keeps a fingerprint of the password hash.
 - Deleting for real vs marking as deleted, and what other people still need afterwards.
+- Pointing at another shared row vs renaming it: who else would see the change?
+- Time zones: the server knows UTC, but only your device knows what day it is for you.
+- A script that improves a page which also works without it.
+- What Enter does in a form: it presses the first button.
+- One query with an "or" across two tables vs two simple ones, and measuring which is faster.
 - Twelve-factor config, structured logging, request IDs, log injection.
 - Multi-stage Docker builds, deploy-after-CI, free-plan tradeoffs (sleeping services, limits).
 
@@ -147,8 +163,12 @@ Tests: 108, all passing. CI runs ruff, ruff format, mypy (strict), `makemigratio
 - Adding an `auto_now_add` column gives every old row the time of the migration, even if the column
   can be empty. Tests start with an empty database, so only trying it on real data showed it.
 
+- Working in Chrome doesn't mean working in Safari: they put a half-filled form back at different
+  moments, so one of them could have lost the date you picked.
+- "Saved." can hide a bug: the page said it after ignoring what was typed. Trying things nobody planned
+  for (retype, then Enter) found it.
+
 ## Next
-- Finish the basics first: fixing names, friends, and password resets (see the
-  [roadmap](../README.md#roadmap)).
+- Finish the basics first: friends and password resets (see the [roadmap](../README.md#roadmap)).
 - Later: Phase 2, pgvector plus an embedding model, scored by the same eval (needs a go-ahead first).
 - Later: a groups feature with per-group roles (that's where RBAC belongs).

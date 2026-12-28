@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}{% if entry %}Edit {{ entry.item }}{% else %}Add entry{% endif %}{% endblock %}
 {% block content %}
   <p><a class="muted" href="{% url 'list_detail' list.pk %}">← {{ list.topic }}</a></p>
@@ -8,6 +9,10 @@
     {{ form.as_div }}
     <button>{% if entry %}Save{% else %}Log it{% endif %}</button>
   </form>
+  {% if not entry and not form.is_bound %}
+    {# Only on a fresh form: never over a date someone already picked. #}
+    <script src="{% static 'core/today.js' %}"></script>
+  {% endif %}
   {% if entry %}
     <form method="post" action="{% url 'delete_entry' entry.pk %}">
       {% csrf_token %}

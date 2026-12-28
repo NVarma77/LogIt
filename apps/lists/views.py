@@ -8,10 +8,11 @@ from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from apps.accounts.requests import AuthenticatedRequest
+from apps.catalog.models import Topic
 from apps.catalog.services import find_topic
-from apps.lists.forms import AddEntryForm, EntryForm, ListSettingsForm, NewListForm, ToTryForm
+from apps.lists.forms import EntryForm, ListSettingsForm, NewListForm, ToTryForm
 from apps.lists.models import Entry, List, ToTry
-from apps.lists.services import add_entry, add_to_try, create_list
+from apps.lists.services import add_entry, add_to_try, create_list, save_entry, save_list
 from apps.search.services import suggest_topics
 
 
@@ -27,20 +28,25 @@ def my_lists(request: AuthenticatedRequest) -> HttpResponse:
     return render(request, "lists/my_lists.html", {"lists": lists, "form": NewListForm()})
 
 
+def pick_topic(request: HttpRequest, suggestions: list[Topic]) -> tuple[bool, Topic | None]:
+    """Reads the "Did you mean" buttons: is the topic decided, and which suggestion was picked?"""
+    choice = request.POST.get("choice")  # A suggested topic's id, or "new".
+    # Only a topic that was actually suggested can be picked.
+    picked = next((t for t in suggestions if str(t.pk) == choice), None)
+    return not suggestions or choice is not None, picked
+
+
 @login_required
 def new_list(request: AuthenticatedRequest) -> HttpResponse:
     form = NewListForm(request.POST or None)
-    suggestions = []
+    suggestions: list[Topic] = []
     if request.method == "POST" and form.is_valid():
         category, query = form.cleaned_data["category"], form.cleaned_data["topic"]
         # No suggestions for an exact match: that topic is simply reused.
         if find_topic(category=category, name=query) is None:
             suggestions = suggest_topics(query, category)
-        # "choice" comes from the "Did you mean" buttons: a suggested topic id, or "new".
-        choice = request.POST.get("choice")
-        if not suggestions or choice is not None:
-            # Only a topic that was actually suggested can be picked.
-            picked = next((t for t in suggestions if str(t.pk) == choice), None)
+        decided, picked = pick_topic(request, suggestions)
+        if decided:
             try:
                 created = create_list(
                     owner=request.user,
@@ -84,7 +90,7 @@ def list_detail(request: HttpRequest, pk: int) -> HttpResponse:
             "just_queued": request.session.pop("just_queued", None),
             "is_owner": the_list.owner == request.user,
             # These post to new_entry and new_to_try, which also show any errors.
-            "form": AddEntryForm(),
+            "form": EntryForm(),
             "to_try_form": ToTryForm(),
         },
     )
@@ -96,14 +102,37 @@ def list_detail(request: HttpRequest, pk: int) -> HttpResponse:
 @login_required
 def edit_list(request: AuthenticatedRequest, pk: int) -> HttpResponse:
     the_list = get_object_or_404(List, pk=pk, owner=request.user)
-    # Not `request.POST or None`: unticking the only checkbox sends an empty POST.
-    data = request.POST if request.method == "POST" else None
-    form = ListSettingsForm(data, instance=the_list)
+    topic, category = the_list.topic, the_list.topic.category
+    form = ListSettingsForm(request.POST or None, instance=the_list, initial={"topic": topic.name})
+    suggestions: list[Topic] = []
     if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, "Saved.")
-        return redirect("list_detail", pk=the_list.pk)
-    return render(request, "lists/list_edit.html", {"form": form, "list": the_list})
+        name = form.cleaned_data["topic"]
+        if find_topic(category=category, name=name) is None:
+            # Not the topic it already has, and none from another category: that's where the items
+            # on this list live.
+            similar = suggest_topics(name, category)
+            suggestions = [t for t in similar if t != topic and t.category == category]
+        decided, picked = pick_topic(request, suggestions)
+        if decided:
+            try:
+                save_list(
+                    the_list,
+                    category=category,
+                    topic_name=name,
+                    suggested=suggestions,
+                    picked=picked,
+                )
+            except ValidationError as e:
+                form.add_error(None, e)
+                the_list.refresh_from_db()  # The page still shows what's really saved.
+            else:
+                messages.success(request, "Saved.")
+                return redirect("list_detail", pk=the_list.pk)
+    return render(
+        request,
+        "lists/list_edit.html",
+        {"form": form, "list": the_list, "suggestions": suggestions},
+    )
 
 
 @login_required
@@ -120,7 +149,7 @@ def delete_list(request: AuthenticatedRequest, pk: int) -> HttpResponse:
 def new_entry(request: AuthenticatedRequest, pk: int) -> HttpResponse:
     the_list = get_object_or_404(List, pk=pk, owner=request.user)
     # "Rate it" in the queue links here with ?item=..., so the name is already filled in.
-    form = AddEntryForm(request.POST or None, initial={"item": request.GET.get("item")})
+    form = EntryForm(request.POST or None, initial={"item": request.GET.get("item")})
     if request.method == "POST" and form.is_valid():
         try:
             entry = add_entry(
@@ -142,11 +171,16 @@ def new_entry(request: AuthenticatedRequest, pk: int) -> HttpResponse:
 @login_required
 def edit_entry(request: AuthenticatedRequest, pk: int) -> HttpResponse:
     entry = get_object_or_404(Entry, pk=pk, list__owner=request.user)
-    form = EntryForm(request.POST or None, instance=entry)
+    form = EntryForm(request.POST or None, instance=entry, initial={"item": entry.item.name})
     if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, "Saved.")
-        return redirect("list_detail", pk=entry.list_id)
+        try:
+            save_entry(entry, form.cleaned_data["item"])
+        except ValidationError as e:
+            form.add_error(None, e)
+            entry.refresh_from_db()  # The page still shows what's really saved.
+        else:
+            messages.success(request, "Saved.")
+            return redirect("list_detail", pk=entry.list_id)
     return render(
         request, "lists/entry_form.html", {"form": form, "list": entry.list, "entry": entry}
     )

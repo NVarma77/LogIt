@@ -67,6 +67,8 @@ def test_suggestions_shown_before_creating(client: Client, alice: User, bob: Use
     page = new_list(client, "cofee shop")
     assert "Did you mean:" in page
     assert "Coffee Shops (Food)" in page
+    # Enter presses a form's first button, so that can't be one that picks a topic.
+    assert page.index("Check again</button>") < page.index('name="choice"')
     assert not List.objects.filter(owner=bob).exists()
 
 

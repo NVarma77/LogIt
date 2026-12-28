@@ -6,18 +6,6 @@
   <form class="card" method="post">
     {% csrf_token %}
     {{ form.as_div }}
-    {% if suggestions %}
-      <div>
-        <strong>Did you mean:</strong>
-        <p class="choices">
-          {% for topic in suggestions %}
-            <button class="quiet" name="choice" value="{{ topic.pk }}">{{ topic.name }} ({{ topic.category }})</button>
-          {% endfor %}
-        </p>
-      </div>
-      <button name="choice" value="new">Create "{{ form.cleaned_data.topic }}" as a new topic</button>
-    {% else %}
-      <button>Create list</button>
-    {% endif %}
+    {% include "lists/topic_buttons.html" with save="Create list" %}
   </form>
 {% endblock %}

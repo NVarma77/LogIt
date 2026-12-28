@@ -76,7 +76,7 @@ Done when: you can log real things for a week without friction.
 ### Now: finish the basics
 - [x] Account page: edit your details, change your password, delete your account
 - [ ] Reset a forgotten password by email
-- [ ] Fix a name: an entry's item or a list's topic
+- [x] Fix a name: an entry's item or a list's topic
 - [ ] Friends: profiles, find people, add and remove friends, see their lists
 Done when: a friend can sign up, find you, and use it without your help.
 Phases 2 to 4 wait until then.

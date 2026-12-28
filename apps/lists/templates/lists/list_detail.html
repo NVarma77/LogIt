@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load ratings %}
+{% load ratings static %}
 {% block title %}{{ list.topic }}{% endblock %}
 {% block content %}
   <span class="chip">{{ list.topic.category }}</span>
@@ -36,6 +36,7 @@
       {{ form.as_div }}
       <button>Log it</button>
     </form>
+    <script src="{% static 'core/today.js' %}"></script>
   {% endif %}
 
   {% if is_owner or queue %}

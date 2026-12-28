@@ -70,7 +70,7 @@ class Entry(models.Model):
 
 
 class ToTry(models.Model):
-    """Something the owner wants to get to. Logging it takes it off the queue (see add_entry)."""
+    """Something the owner wants to get to. Logging it takes it off the queue (see save_entry)."""
 
     list = models.ForeignKey(List, on_delete=models.CASCADE)
     item = models.ForeignKey(Item, on_delete=models.PROTECT)

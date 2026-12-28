@@ -69,7 +69,7 @@ Option 1: `apps/core/static/core/app.css`, about 550 short lines. No build step 
 - Podium names are cut off after three lines, so 1st place always stands tallest. The diary below
   shows them in full.
 - The date box starts on the server's date, which is UTC: after 7 pm in New York it already says
-  tomorrow. It worked this way before too, but it's easier to notice now.
+  tomorrow. It worked this way before too, but it's easier to notice now. (Fixed later: ADR 013.)
 
 ## At 100x scale
 The list page loads every entry. With thousands per list it would need pages, and the top 3 and the

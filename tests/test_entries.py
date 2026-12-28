@@ -81,8 +81,9 @@ def test_every_change_says_what_happened(client: Client, owner: User) -> None:
     assert "Sci-Fi is ready." in post("/lists/new/", category=books, topic="Sci-Fi")
     the_list = List.objects.get()
     entry = make_entry(the_list)
-    assert "Saved." in post(f"/lists/{the_list.pk}/edit/")
-    assert "Saved." in post(f"/entries/{entry.pk}/edit/", rating="4", date="2026-11-01")
+    assert "Saved." in post(f"/lists/{the_list.pk}/edit/", topic="Sci-Fi")
+    edited = {"item": "Dune", "rating": "4", "date": "2026-11-01"}
+    assert "Saved." in post(f"/entries/{entry.pk}/edit/", **edited)
     assert "Deleted Dune." in post(f"/entries/{entry.pk}/delete/")
     assert "Deleted Sci-Fi." in post(f"/lists/{the_list.pk}/delete/")
 
@@ -125,7 +126,7 @@ def test_edit_and_delete_entry(client: Client, owner: User) -> None:
     entry = make_entry(make_list(owner), rating=5)
     client.force_login(owner)
     client.post(
-        f"/entries/{entry.pk}/edit/", {"rating": "3", "review": "Hmm.", "date": "2026-11-02"}
+        f"/entries/{entry.pk}/edit/", entry_data(rating="3", review="Hmm.", date="2026-11-02")
     )
     entry.refresh_from_db()
     assert (entry.rating, entry.review) == (3, "Hmm.")
@@ -213,11 +214,11 @@ def test_private_list_entries_are_hidden(client: Client, owner: User, other: Use
 def test_owner_can_make_list_public_and_back(client: Client, owner: User) -> None:
     the_list = make_list(owner)
     client.force_login(owner)
-    response = client.post(f"/lists/{the_list.pk}/edit/", {"is_public": "on"})
+    response = client.post(f"/lists/{the_list.pk}/edit/", {"topic": "Sci-Fi", "is_public": "on"})
     assert response["Location"] == f"/lists/{the_list.pk}/"
     the_list.refresh_from_db()
     assert the_list.is_public
-    client.post(f"/lists/{the_list.pk}/edit/", {})  # Unticked checkbox = private.
+    client.post(f"/lists/{the_list.pk}/edit/", {"topic": "Sci-Fi"})  # Unticked = private.
     the_list.refresh_from_db()
     assert not the_list.is_public
 

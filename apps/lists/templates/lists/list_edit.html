@@ -6,7 +6,7 @@
   <form class="card" method="post">
     {% csrf_token %}
     {{ form.as_div }}
-    <button>Save</button>
+    {% include "lists/topic_buttons.html" with save="Save" %}
   </form>
   <form method="post" action="{% url 'delete_list' list.pk %}">
     {% csrf_token %}

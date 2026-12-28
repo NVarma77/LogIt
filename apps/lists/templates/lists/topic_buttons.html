@@ -1,0 +1,16 @@
+{# The end of a form with a topic box: "Did you mean" buttons if there are any, or just save. #}
+{% if suggestions %}
+  {# Enter presses a form's first button. That has to check the name again, not pick a suggestion. #}
+  <button hidden>Check again</button>
+  <div>
+    <strong>Did you mean:</strong>
+    <p class="choices">
+      {% for topic in suggestions %}
+        <button class="quiet" name="choice" value="{{ topic.pk }}">{{ topic.name }} ({{ topic.category }})</button>
+      {% endfor %}
+    </p>
+  </div>
+  <button name="choice" value="new">Create "{{ form.cleaned_data.topic }}" as a new topic</button>
+{% else %}
+  <button>{{ save }}</button>
+{% endif %}

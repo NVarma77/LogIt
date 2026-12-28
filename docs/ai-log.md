@@ -2,6 +2,52 @@
 
 What Claude did, what Neel reviewed or rewrote, and what Claude got wrong. Newest first.
 
+## 2026-12-26 — Slice 10: fixing names, and the right date
+
+**Neel decided**
+- OK'd fixing a name by moving your entry or list to the right one, so nobody else's list changes.
+- OK'd LogIt's first JavaScript, for the date box.
+- Asked for everything to be logged together with the reasoning behind it.
+
+**Claude did, and why**
+- Name boxes on the pages for editing an entry and a list. A new name points at another shared item or
+  topic instead of renaming the old one, because other people may be using it. ADR 012.
+- A new topic name gets the same "Did you mean" check as a new list. Otherwise fixing a name would be a
+  way around it. Only the same category is suggested, because that's where the list's items live.
+- Not in the plan: fixing only the capitals ("gta v" to "GTA V"). Names match ignoring capitals, so
+  without this the page would have said "Saved." and changed nothing. It works while nobody else has the
+  name on a list; after that, the page explains why it can't.
+- `today.js` starts the date box on the device's date, because the server only knows UTC. ADR 013.
+- New and edited entries are now saved by one function (`save_entry`, and `save_list` for lists), and the
+  "Did you mean" buttons are one shared template, so adding and editing can't drift apart.
+
+**Verified (real results)**
+- 123 tests passed (15 new); ruff, ruff format, mypy, `makemigrations --check` clean (in Docker).
+- 26 deliberate breaks, each in its own copy of the project (renaming for everyone, other categories
+  suggested, someone else's to-try list ignored, ...): all caught by the test meant for them.
+- The real script with a faked clock, at 6 moments in 8 time zones: right 48 of 48 times. The server's
+  date would have been wrong 14 times. A date someone had picked was kept 48 of 48 times.
+- In Chrome at 7:25 pm local time, the server sent December 27 and the box said December 26. Fixed a
+  typo that a second account had too: only the first one changed.
+- 8 pages at 320, 375, and 768 px, with a 200-letter name: none scroll sideways.
+- Production image, debug off: the script loads, HTML in a name is escaped, and a signed-out visitor
+  is sent to log in.
+- **Not checked:** a real phone, Firefox, Safari (only its code was read).
+
+**Claude got wrong**
+- The "Did you mean" page has had a bug since Slice 4: Enter pressed the first suggestion. Retyping the
+  topic as "Best Video Game Music" and pressing Enter gave "Best Video Games". Only trying it in a
+  browser showed it. Fixed for new lists too.
+- The first date script could have lost a date you'd picked when you pressed Back in Safari. It worked
+  in Chrome, which does things in another order. Reading Safari's code showed it.
+- The first query for "does anyone else use this name?" took 73 ms with 100,000 entries. Two simple ones
+  take 2 ms.
+- Added CSS to work around a Safari quirk, from memory. Safari's current code has no such quirk, so the
+  CSS went away again.
+
+**Not reviewed yet**
+- Neel hasn't tried it or read the code.
+
 ## 2026-12-26 — Slice 9: the account page
 
 **Neel decided**
