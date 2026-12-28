@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Sign up{% endblock %}
 {% block content %}
+  {% include "accounts/welcome.html" %}
   <h1>Sign up</h1>
   <form class="card" method="post">
     {% csrf_token %}

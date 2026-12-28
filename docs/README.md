@@ -4,9 +4,9 @@ A record of everything built in LogIt so far: what each slice did, the decisions
 the concepts it touched. The product plan is the [main README](../README.md); full reasoning is
 in [decisions/](decisions/); the step-by-step record (including mistakes) is [ai-log.md](ai-log.md).
 
-Status (2026-12-28): Phase 1 done and [live](https://logit-jmv1.onrender.com/). The dark UI, the to-try
-queue, the account page, fixing names, friends, and friends-only lists are built. Next is the last of the
-basics: password resets. Phase 2 has its eval and trigram baseline, and waits until that's done.
+Status (2026-12-28): Phase 1 done and [live](https://logit-jmv1.onrender.com/). The to-try queue, the account
+page, fixing names, friends, friends-only lists, and a new look are built. The last of the basics, password
+resets, is on hold for now. Phase 2 has its eval and trigram baseline, and waits until the basics are done.
 
 ## Slices at a glance
 
@@ -25,8 +25,9 @@ basics: password resets. Phase 2 has its eval and trigram baseline, and waits un
 | 10 | 2026-12-26 | Fix the name of an entry or a list; the date box uses your own date | [012](decisions/012-fixing-names.md), [013](decisions/013-date-box-javascript.md) |
 | 11 | 2026-12-28 | Profiles, finding people, friend requests | [014](decisions/014-friends.md) |
 | 12 | 2026-12-28 | Lists only friends can see | [015](decisions/015-friends-only-lists.md) |
+| 13 | 2026-12-28 | A new look: a color, drawing, and cover per category | [016](decisions/016-category-covers.md) |
 
-Tests: 160, all passing. CI runs ruff, ruff format, mypy (strict), `makemigrations --check`, pytest.
+Tests: 168, all passing. CI runs ruff, ruff format, mypy (strict), `makemigrations --check`, pytest.
 
 ## Slice 0: foundations
 - **Stack:** Django monolith, server-rendered templates, Postgres 18 from day one (search runs on
@@ -141,6 +142,17 @@ Tests: 160, all passing. CI runs ruff, ruff format, mypy (strict), `makemigratio
 - Topics on friends-only lists are never suggested to anyone.
 - One migration copies the old setting into the new column, and works backwards too.
 
+## Slice 13: a new look
+- Every category has a color and a drawing. Every list has a cover with both: small on My lists, big on its own
+  page. Color never means anything else.
+- One system instead of loose styles: spaces in steps of 4px, six text sizes, one corner size.
+- My lists opens with your lists, and logging sits behind a button. The forms are open when there's nothing else
+  to show yet.
+- Opening a list, its cover grows into the top of the page. The browser does that by itself, without JavaScript.
+- A new top-3 entry still rises onto the podium, without the bounce. Nothing shakes or moves under the pointer.
+- "Add friend" sits next to the owner's name on their lists. "Log out" moved to the account page.
+- New: a spinner on the button you pressed, a "Nothing here" page, a tab icon, and a picture for shared links.
+
 ## Concepts to be able to explain
 - Why a custom User model has to come before the first migration.
 - App rules vs database constraints, and why both (friendly errors vs guarantees).
@@ -173,6 +185,11 @@ Tests: 160, all passing. CI runs ruff, ruff format, mypy (strict), `makemigratio
 - One column with three choices vs two yes/no columns that can contradict each other.
 - Replacing a column on a live site: for a moment the old code meets the new table. One deploy with a short
   hiccup, or two deploys without one.
+- Colors as lightness, strength, and hue: change only the hue, and text stays just as easy to read.
+- CSS variables keep the value from where they were set, so colors built from another variable have to be worked
+  out again wherever that one changes.
+- Animating from one page to the next: the browser matches two elements because they share a name.
+- What a design system is for: fewer choices (sizes, spaces, corners), so pages match without trying.
 - Twelve-factor config, structured logging, request IDs, log injection.
 - Multi-stage Docker builds, deploy-after-CI, free-plan tradeoffs (sleeping services, limits).
 
@@ -195,8 +212,11 @@ Tests: 160, all passing. CI runs ruff, ruff format, mypy (strict), `makemigratio
 - "Nothing scrolls sideways" doesn't mean it looks right: on a phone, two buttons squeezed a name into a
   column a few letters wide.
 - A test that calls an address directly won't notice a button that goes to the wrong one.
+- An effect that looks right once can still be wrong one time in six. Recording many page changes found a white
+  flash that single screenshots missed.
 
 ## Next
-- Finish the basics first: password resets are the last one (see the [roadmap](../README.md#roadmap)).
+- Finish the basics first: password resets are the last one, on hold until Neel wants them (see the
+  [roadmap](../README.md#roadmap)).
 - Later: Phase 2, pgvector plus an embedding model, scored by the same eval (needs a go-ahead first).
 - Later: a groups feature with per-group roles (that's where RBAC belongs).

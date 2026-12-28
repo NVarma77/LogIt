@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Not found{% endblock %}
+{% block content %}
+  <h1>Nothing here</h1>
+  {# Hidden lists end up here too, so this can't say which of the two it is. #}
+  <p>This page doesn't exist, or it isn't shared with you.</p>
+  <p><a class="button" href="{% url 'home' %}">Back to LogIt</a></p>
+{% endblock %}

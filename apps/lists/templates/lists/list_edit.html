@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Edit {{ list.topic }}{% endblock %}
+{% block category %}{{ list.topic.category }}{% endblock %}
 {% block content %}
-  <p><a class="muted" href="{% url 'list_detail' list.pk %}">← {{ list.topic }}</a></p>
+  <p class="back"><a class="muted" href="{% url 'list_detail' list.pk %}">← {{ list.topic }}</a></p>
   <h1>Edit {{ list.topic }}</h1>
   <form class="card" method="post">
     {% csrf_token %}

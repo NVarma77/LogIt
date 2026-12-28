@@ -73,7 +73,7 @@ def test_rate_it_opens_the_log_form_with_the_name_filled_in(client: Client, owne
     add_to_try(the_list=the_list, item_name=name)
     client.force_login(owner)
     page = client.get(f"/lists/{the_list.pk}/").content.decode()
-    link = page.split('">Rate it</a>')[0].rsplit('<a href="', 1)[1]
+    link = page.split('">Rate it</a>')[0].rsplit('href="', 1)[1]
     assert client.get(link).context["form"]["item"].value() == name
 
 

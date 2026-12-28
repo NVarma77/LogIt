@@ -117,6 +117,17 @@ def test_profile_buttons_match_where_you_stand(client: Client, ana: User, ben: U
     assert buttons() == []
 
 
+def test_add_friend_is_on_the_persons_list_pages_too(client: Client, ana: User, ben: User) -> None:
+    bens = f"/lists/{make_list(ben, 'Sci-Fi', visibility='public').pk}/"
+    anas = f"/lists/{make_list(ana, 'Sci-Fi', visibility='public').pk}/"
+    assert "Add friend" not in get(client, anas)
+    assert "You asked Ben to be friends." in press(client, bens, "Add friend")
+    assert "Add friend" not in get(client, bens)  # Waiting for his answer.
+    add_friend(ben, ana)
+    assert "Add friend" not in get(client, bens)
+    assert "Add friend" not in get(Client(), bens)
+
+
 # Finding people
 
 

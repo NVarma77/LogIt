@@ -3,20 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}LogIt{% endblock %}</title>
+  {# Dark from the very first moment, not only once the stylesheet is here. #}
+  <meta name="color-scheme" content="dark">
+  <title>{% block title %}{% endblock %} · LogIt</title>
+  {# What search engines and chat apps show when someone shares a link. #}
+  <meta name="description" property="og:description" content="{% block description %}Rate and remember everything you read, eat, play, watch, and visit.{% endblock %}">
+  <meta property="og:title" content="{% firstof list.topic person.username 'LogIt' %}">
+  <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'core/share.png' %}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="{% static 'core/favicon.svg' %}">
+  <link rel="apple-touch-icon" href="{% static 'core/touch-icon.png' %}">
   <link rel="stylesheet" href="{% static 'core/app.css' %}">
+  <script src="{% static 'core/loading.js' %}" defer></script>
 </head>
-<body>
+{# Pages about one list say which category it is, and the whole page takes on its color. #}
+<body data-category="{% block category %}{% endblock %}">
   <header>
     <nav>
       <a class="logo" href="{% url 'home' %}">LogIt</a>
       {% if user.is_authenticated %}
         <a href="{% url 'my_lists' %}">My lists</a>
         <a href="{% url 'friends' %}">Friends</a>
-        <a class="muted" href="{% url 'me' %}">{{ user.username }}</a>
-        <form method="post" action="{% url 'logout' %}">
-          {% csrf_token %}<button class="quiet">Log out</button>
-        </form>
+        <a href="{% url 'me' %}" aria-label="Your account">{% include "friends/avatar.html" with person=user %}</a>
       {% else %}
         <a href="{% url 'login' %}">Log in</a>
         <a href="{% url 'signup' %}">Sign up</a>

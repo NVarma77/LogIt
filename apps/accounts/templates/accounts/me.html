@@ -1,7 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Account{% endblock %}
 {% block content %}
-  <h1>{{ user.username }}</h1>
+  <div class="title">
+    {% include "friends/avatar.html" with person=user %}
+    <h1>{{ user.username }}</h1>
+  </div>
   <form class="card" method="post">
     {% csrf_token %}
     {{ form.as_div }}
@@ -11,4 +14,7 @@
     <a href="{% url 'change_password' %}">Change password</a> ·
     <a href="{% url 'delete_account' %}">Delete account</a>
   </p>
+  <form method="post" action="{% url 'logout' %}">
+    {% csrf_token %}<button class="quiet">Log out</button>
+  </form>
 {% endblock %}

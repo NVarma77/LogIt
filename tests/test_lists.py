@@ -1,8 +1,10 @@
 import datetime
 import re
+from pathlib import Path
 
 import pytest
 from django.contrib.auth.models import AnonymousUser
+from django.contrib.staticfiles import finders
 from django.core.exceptions import ValidationError
 from django.test import Client
 
@@ -95,9 +97,23 @@ def test_private_list_page_is_404_for_others(client: Client, owner: User, other:
     assert client.get(url).status_code == 200
 
 
+def test_hidden_and_missing_lists_look_the_same(client: Client, owner: User) -> None:
+    hidden = make_list(owner)
+    pages = [client.get(f"/lists/{pk}/") for pk in (hidden.pk, hidden.pk + 1)]
+    assert [page.status_code for page in pages] == [404, 404]
+    assert pages[0].content == pages[1].content
+
+
 def test_public_list_page_is_visible_to_anyone(client: Client, owner: User) -> None:
     public = make_list(owner, visibility="public")
     assert client.get(f"/lists/{public.pk}/").status_code == 200
+
+
+def test_shared_links_show_what_the_list_is(client: Client, owner: User) -> None:
+    public = make_list(owner, 'The "Best" Tacos', visibility="public")
+    page = client.get(f"/lists/{public.pk}/").content.decode()
+    assert '<meta property="og:title" content="The &quot;Best&quot; Tacos">' in page
+    assert 'content="0 logged by Owner"' in page
 
 
 def test_create_list_page(client: Client, owner: User) -> None:
@@ -133,6 +149,49 @@ def test_create_duplicate_list_shows_error(client: Client, owner: User) -> None:
     data = {"category": food.pk, "topic": "tacos", "visibility": "private"}
     response = client.post("/lists/new/", data)
     assert "You already have a list for this topic." in response.content.decode()
+
+
+def test_my_lists_starts_with_the_form_and_then_shows_your_lists(
+    client: Client, owner: User
+) -> None:
+    client.force_login(owner)
+    assert 'name="topic"' in client.get("/lists/").content.decode()
+    make_list(owner, "Tacos")
+    page = client.get("/lists/").content.decode()
+    assert "Tacos" in page
+    assert 'name="topic"' not in page
+    assert 'href="/lists/new/"' in page
+    assert 'name="topic"' in client.get("/lists/new/").content.decode()
+
+
+def test_every_category_has_a_drawing_and_a_color() -> None:
+    found = [finders.find(file) for file in ("core/icons.svg", "core/app.css")]
+    drawings, styles = (Path(str(file)).read_text() for file in found)
+    for name in Category.objects.values_list("name", flat=True):
+        assert f'<symbol id="{name}"' in drawings
+        assert f'[data-category="{name}"],' in styles  # Pages and covers.
+        assert f'form:has([data-category="{name}"] :checked)' in styles  # Picking it in a form.
+
+
+def test_new_list_form_offers_every_category(client: Client, owner: User) -> None:
+    client.force_login(owner)
+    page = client.get("/lists/new/").content.decode()
+    choices = re.findall(r'data-category="(\w+)">\s*<input type="radio" name="category"', page)
+    assert choices == ["Books", "Food", "Games", "Movies", "Places"]
+
+
+def test_a_lists_card_and_page_match(client: Client, owner: User) -> None:
+    """The category gives both the same color and drawing. The name lets the browser turn one cover
+    into the other."""
+    the_list = make_list(owner)
+    client.force_login(owner)
+    card = client.get("/lists/").content.decode()
+    page = client.get(f"/lists/{the_list.pk}/").content.decode()
+    assert '<a class="cover" data-category="Food"' in card
+    assert '<body data-category="Food">' in page
+    for cover in (card, page):
+        assert "core/icons.svg#Food" in cover
+        assert f'style="view-transition-name: list-{the_list.pk}"' in cover
 
 
 def test_my_lists_shows_only_mine(client: Client, owner: User, other: User) -> None:

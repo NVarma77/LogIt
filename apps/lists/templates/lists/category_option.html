@@ -1,0 +1,6 @@
+{# One category in a form: a radio button with its drawing, in its color. #}
+<label for="{{ widget.attrs.id }}" data-category="{{ widget.label }}">
+  {% include "django/forms/widgets/input.html" %}
+  {% include "lists/icon.html" with category=widget.label %}
+  {{ widget.label }}
+</label>

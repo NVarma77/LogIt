@@ -1,18 +1,22 @@
 {% extends "base.html" %}
 {% block title %}My lists{% endblock %}
 {% block content %}
-  <h1>My lists</h1>
-  <h2>Start a new list</h2>
-  <form class="card" method="post" action="{% url 'new_list' %}">
-    {% csrf_token %}
-    {{ form.as_div }}
-    <button>Create list</button>
-  </form>
-  <ul class="lists">
-    {% for list in lists %}
-      {% include "lists/list_card.html" %}
-    {% empty %}
-      <li class="muted">No lists yet. Start your first one above.</li>
-    {% endfor %}
-  </ul>
+  {% if lists %}
+    <div class="title">
+      <h1>My lists</h1>
+      <a class="button" href="{% url 'new_list' %}">New list</a>
+    </div>
+    <ul class="lists">
+      {% for list in lists %}
+        {% include "lists/list_card.html" %}
+      {% endfor %}
+    </ul>
+  {% else %}
+    <h1>Start your first list</h1>
+    <form class="card" method="post" action="{% url 'new_list' %}">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <button>Create list</button>
+    </form>
+  {% endif %}
 {% endblock %}

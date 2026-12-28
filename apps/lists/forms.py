@@ -4,9 +4,15 @@ from apps.catalog.models import Category
 from apps.lists.models import Entry, List
 
 
+class CategoryPicker(forms.RadioSelect):
+    """Radio buttons, each with its category's drawing and color."""
+
+    option_template_name = "lists/category_option.html"
+
+
 class NewListForm(forms.Form):
     category = forms.ModelChoiceField(
-        queryset=Category.objects.order_by("name"), widget=forms.RadioSelect
+        queryset=Category.objects.order_by("name"), widget=CategoryPicker
     )
     topic = forms.CharField(max_length=100)
     visibility = forms.ChoiceField(

@@ -2,6 +2,58 @@
 
 What Claude did, what Neel reviewed or rewrote, and what Claude got wrong. Newest first.
 
+## 2026-12-28 — Slice 13: a new look
+
+**Neel decided**
+- Called the UI boring and too simple, and asked for something cool that isn't overwhelming.
+- Shared a report on what makes sites look machine-made, as a list of things not to do.
+- Asked for "Add friend" right next to people's names.
+
+**Claude did, and why**
+- One color and one drawing per category, on a "cover" for every list. Color only ever means a category, so it
+  helps you find your way instead of just decorating. ADR 016.
+- Colors share one lightness and only change in hue, so no category is harder to read than another.
+- Rewrote the stylesheet as one system: spaces in steps of 4px, six text sizes, one corner size. The report's
+  main point is that inconsistency is what looks careless.
+- My lists opens with your lists instead of a form, and logging sits behind a button, so your own things come
+  first.
+- Kept the rise onto the podium, which was Neel's idea, without the bounce. Took out everything else that
+  bounced, shook, or moved under the pointer.
+- "Add friend" also shows on someone's list page, but only while there's nothing between you two. Everywhere
+  else it was already next to the name.
+- Moved "Log out" from the top bar to the account page, so the bar fits on one line on a phone.
+- Added what the report calls signs of care: a spinner on the button you pressed, a "Nothing here" page, a tab
+  icon, and a picture and description for shared links.
+- No new tables, and nothing new to install.
+
+**Verified (real results)**
+- 168 tests passed (8 new); ruff, ruff format, mypy, `makemigrations --check` clean (in Docker).
+- 27 deliberate breaks, each in its own copy of the project (a category without a color, a picker without its
+  buttons, a hidden list that looks different from a missing one, ...): 26 caught by the test meant for them.
+  The other one printed Django's reason on the "Nothing here" page, and nothing leaked, because Django gives
+  the same reason for hidden and missing lists.
+- The production image: signed up, made lists, and logged entries in it. All 8 files the pages need load, and a
+  hidden list and a missing one give the exact same page.
+- In Chrome, 30 page views (as a visitor, a stranger, a friend, and the owner) at 320, 375, 768, and 1280 px,
+  some with names about as long as the app allows: none scroll sideways, and every button and text box is at
+  least 44px tall. 8 pages at three widths in Safari's engine: none scroll sideways there either.
+- Recorded page changes frame by frame in Chrome: none of 37 flash white (see below). In Safari's engine the
+  cover grew or shrank into place in 8 of 8.
+- On a slowed-down connection, pressing Save twice sends it once.
+- Contrast calculated for all five colors: nothing below the guidelines.
+- **Not checked:** a real phone, Firefox.
+
+**Claude got wrong**
+- The first draft did much of what the report warns about: purple, cards that lift and tilt, bounces, five
+  corner sizes, uneven spacing. Rebuilt from scratch as one system.
+- Opening a list sometimes flashed white, in 4 of 24 recorded page changes. The browser faded from a picture of
+  the old page that wasn't finished yet. Now only the new page is shown.
+- Errors were nearly the same coral as the buttons. Now they're red, and so is the outline of the field.
+- "Ramen Spots" had a burger on it. Food is now a fork and knife.
+
+**Not reviewed yet**
+- Neel hasn't tried it or read the code.
+
 ## 2026-12-28 — Slice 12: lists only friends can see
 
 **Neel decided**
@@ -31,6 +83,8 @@ What Claude did, what Neel reviewed or rewrote, and what Claude got wrong. Newes
 - A rehearsal of the deploy, with the live version and the new one on one database: list pages and profiles
   failed for 0.7 seconds, and logging in never did. Afterwards everyone was still logged in, and all 8
   checks passed.
+- The real deploy: live about two minutes after the push. List pages failed for 4 to 11 seconds during the
+  switch (looked every 3 to 4 seconds), and the login page never did.
 - The migration forwards, back, and forwards again on a copy of the local data: public stayed public,
   private stayed private, and undoing it made a friends-only list private.
 - With 100,000 people and 300,000 lists, checking and finding a friends-only list takes 1.4 ms.

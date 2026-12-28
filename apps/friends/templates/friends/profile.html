@@ -1,21 +1,26 @@
 {% extends "base.html" %}
 {% block title %}{{ person.username }}{% endblock %}
 {% block content %}
-  <h1>{{ person.display_name|default:person.username }}</h1>
-  <p class="muted">@{{ person.username }}{% if friendship.accepted_at %} · your friend{% endif %}</p>
-
+  <div class="title">
+    {% include "friends/avatar.html" %}
+    <div class="name">
+      <h1>{{ person.display_name|default:person.username }}</h1>
+      <p class="muted">@{{ person.username }}{% if friendship.accepted_at %} · your friend{% endif %}</p>
+    </div>
+    {% if person != user and user.is_authenticated %}
+      {% if not friendship %}
+        {% include "friends/buttons.html" with yes="Add friend" %}
+      {% elif friendship.accepted_at %}
+        {% include "friends/buttons.html" with no="Remove friend" %}
+      {% elif friendship.from_user_id == user.pk %}
+        {% include "friends/buttons.html" with no="Cancel request" %}
+      {% else %}
+        {% include "friends/buttons.html" with yes="Accept friend request" no="Decline" %}
+      {% endif %}
+    {% endif %}
+  </div>
   {% if person == user %}
     <p class="muted">This is your profile. Other people only see the lists you share with them.</p>
-  {% elif user.is_authenticated %}
-    {% if not friendship %}
-      {% include "friends/buttons.html" with yes="Add friend" %}
-    {% elif friendship.accepted_at %}
-      {% include "friends/buttons.html" with no="Remove friend" %}
-    {% elif friendship.from_user_id == user.pk %}
-      {% include "friends/buttons.html" with no="Cancel request" %}
-    {% else %}
-      {% include "friends/buttons.html" with yes="Accept friend request" no="Decline" %}
-    {% endif %}
   {% endif %}
 
   <h2>Lists</h2>

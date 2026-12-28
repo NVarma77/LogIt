@@ -54,8 +54,17 @@ def test_page_with_static_files_renders(client: Client) -> None:
     assert "/static/admin/css/base.css" in response.content.decode()
 
 
-def test_stylesheet_in_base_page_exists(client: Client) -> None:
-    """A wrong path is only a missing style here, but in production it breaks every page."""
+def test_files_in_base_page_exist(client: Client) -> None:
+    """A wrong path is only a missing picture here, but in production it breaks every page."""
     page = client.get("/login/").content.decode()
-    stylesheet = re.search(r'<link rel="stylesheet" href="/static/([^"]+)"', page)
-    assert stylesheet and finders.find(stylesheet[1])
+    files = set(re.findall(r'/static/([^"#]+)', page))
+    assert {"core/app.css", "core/icons.svg", "core/favicon.svg", "core/share.png"} <= files
+    assert [file for file in files if not finders.find(file)] == []
+
+
+def test_missing_page_looks_like_the_app(client: Client) -> None:
+    response = client.get("/nope/")
+    assert response.status_code == 404
+    page = response.content.decode()
+    assert "Nothing here" in page
+    assert "core/app.css" in page

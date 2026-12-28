@@ -1,4 +1,10 @@
-/* LogIt's only stylesheet: hand-written, dark only, one accent color. Why: ADR 009. */
+/* LogIt's only stylesheet: hand-written and dark only (ADR 009).
+
+   The system that keeps every page looking like the same app (ADR 016):
+   - Color only ever means a category. Everything else is grey, plus LogIt's own coral.
+   - Space is a multiple of 0.25rem (4px).
+   - Text is 0.875, 1, 1.25, 1.5, 2.5 or 3rem, all in Figtree. Page titles shrink a little on phones.
+   - Every corner is --radius. Only people are round. */
 
 @font-face {
   font-family: Figtree;
@@ -8,16 +14,55 @@
 }
 
 :root {
-  color-scheme: dark; /* Dark date pickers, checkboxes and scrollbars. */
+  color-scheme: dark; /* Dark date pickers and scrollbars. */
+  --radius: 0.75rem;
+  --error: oklch(0.71 0.18 23); /* Red everywhere: a green error would look like good news. */
+}
+
+/* A hue is an angle on the color wheel. Pages without a category use Food's, which is LogIt's coral.
+   In a form, picking a category gives the whole form its color. */
+:root,
+[data-category="Food"],
+form:has([data-category="Food"] :checked) {
+  --hue: 40;
+}
+
+[data-category="Books"],
+form:has([data-category="Books"] :checked) {
+  --hue: 85;
+}
+
+[data-category="Games"],
+form:has([data-category="Games"] :checked) {
+  --hue: 155;
+}
+
+[data-category="Movies"],
+form:has([data-category="Movies"] :checked) {
+  --hue: 8;
+}
+
+[data-category="Places"],
+form:has([data-category="Places"] :checked) {
+  --hue: 245;
+}
+
+/* Every color is oklch(lightness strength hue). Only the hue changes, so text is as easy to read on
+   one category as on another. They're worked out again wherever the hue can change, because a variable
+   keeps the value it had where it was set. */
+:root,
+[data-category],
+form {
   /* Shadows barely show in the dark, so the closer something is, the lighter it gets. */
-  --page: #121214;
-  --raised: #1b1b1f;
-  --highest: #242429;
-  --line: #2a2a30;
-  --field-line: #6f6f7b; /* Brighter, so form fields are easy to find (3:1 contrast). */
-  --text: #ededf0;
-  --muted: #9a9aa5;
-  --accent: #ff7a5c;
+  --page: oklch(0.18 0.008 var(--hue));
+  --raised: oklch(0.23 0.012 var(--hue));
+  --highest: oklch(0.31 0.016 var(--hue));
+  --field-line: oklch(0.57 0.02 var(--hue)); /* Brighter, so form fields are easy to find. */
+  --muted: oklch(0.73 0.018 var(--hue));
+  --text: oklch(0.95 0.005 var(--hue));
+  --accent: oklch(0.75 0.135 var(--hue));
+  --cover: oklch(0.4 0.082 var(--hue));
+  --drawing: oklch(0.52 0.1 var(--hue));
 }
 
 /* Page */
@@ -36,33 +81,50 @@ body {
 
 nav,
 main {
-  max-width: 760px;
+  max-width: 54rem;
   margin: 0 auto;
   padding: 1rem 1.25rem;
 }
 
 main {
-  padding-block: 2.5rem 5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem; /* The same space between any two things on a page... */
+  padding-block: 1.5rem 5rem;
+}
+
+h1,
+h2,
+p,
+ol,
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 h1 {
-  margin: 0.5rem 0 0;
-  font-size: clamp(2.25rem, 8vw, 3.25rem);
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  font-size: clamp(2.25rem, 8vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 
 h2 {
-  margin: 2.5rem 0 0.75rem;
+  margin: 1.5rem 0 -0.5rem; /* ...double before a new section, and less right after its heading. */
   font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.back {
+  margin-bottom: -1rem; /* The way back sits right above the title. */
 }
 
 a {
   color: inherit;
 }
 
-a:hover {
+a:not(.button, .cover):hover {
   color: var(--accent);
 }
 
@@ -71,43 +133,30 @@ a:hover {
   outline-offset: 2px;
 }
 
-ol,
-ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .muted {
   color: var(--muted);
 }
 
 /* Top bar */
 
-header {
-  border-bottom: 1px solid var(--line);
-}
-
 nav {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 0.5rem 1rem;
+  gap: 0.5rem 1.25rem;
 }
 
 nav a {
+  font-weight: 600;
   text-decoration: none;
-}
-
-nav button {
-  padding-inline: 1rem;
 }
 
 .logo {
   margin-right: auto; /* Pushes everything else to the right. */
-  font-size: 1.4rem;
-  font-weight: 800;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .logo::after {
@@ -117,50 +166,53 @@ nav button {
 
 /* Building blocks */
 
-.card {
-  padding: 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: 1.25rem;
-  background: var(--raised);
-}
-
-.chip {
-  display: inline-block;
-  padding: 0.2rem 0.75rem;
-  border-radius: 999px;
-  background: var(--highest);
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-.stars {
-  color: var(--accent);
-  white-space: nowrap;
-}
-
-button {
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 2.75rem; /* 44px: easy to tap. */
-  padding: 0.5rem 1.5rem;
+  padding: 0.5rem 1.25rem;
   border: 1px solid var(--accent);
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--accent);
   color: var(--page);
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
+  text-decoration: none;
   cursor: pointer;
 }
 
-button.quiet {
+.quiet,
+details[open] > .button {
   border-color: var(--field-line);
   background: none;
   color: inherit;
-  font-weight: 500;
+}
+
+/* The button you pressed, while the next page is on its way (loading.js). */
+button[aria-busy] {
+  color: transparent;
+  pointer-events: none;
+}
+
+button[aria-busy]::after {
+  content: "";
+  position: absolute;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid var(--page);
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+
+button.quiet[aria-busy]::after {
+  border-color: var(--text) transparent var(--text) var(--text);
 }
 
 .message {
-  margin: 0 0 1.5rem;
   padding: 0.75rem 1.25rem;
-  border-radius: 1.25rem;
+  border-radius: var(--radius);
   background: var(--highest);
   font-weight: 600;
 }
@@ -176,12 +228,81 @@ button.quiet {
   gap: 0.5rem;
 }
 
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--highest);
+  font-weight: 600;
+}
+
+/* A heading, or a name, with something next to it. */
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.title > h1,
+.title > .name {
+  flex: 1 1 12rem; /* Buttons sit to the right or, when that leaves under 12rem, below. */
+}
+
+.title .avatar {
+  width: 4rem;
+  height: 4rem;
+  font-size: 1.5rem;
+}
+
+.icon {
+  display: block;
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+/* The front of a list, in its category's color, with its category's drawing. Small on My lists, big
+   on its own page. */
+.cover {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  position: relative;
+  isolation: isolate; /* Keeps the drawing behind the text but in front of the color. */
+  overflow: hidden;
+  min-height: 11rem;
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  background: var(--cover);
+  text-decoration: none;
+}
+
+.cover .icon {
+  position: absolute;
+  z-index: -1;
+  top: 1rem;
+  right: -1.5rem; /* Runs off the edge a little. */
+  width: 8rem;
+  height: 8rem;
+  color: var(--drawing);
+}
+
+.stars {
+  color: var(--accent);
+  white-space: nowrap;
+}
+
 /* Forms */
 
 form.card {
   display: grid;
-  gap: 1rem;
-  margin-top: 1rem;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  background: var(--raised);
 }
 
 form.card > button {
@@ -207,10 +328,10 @@ input,
 textarea {
   width: 100%;
   min-height: 2.75rem;
-  margin-top: 0.3rem;
-  padding: 0.6rem 0.85rem;
+  margin-top: 0.25rem;
+  padding: 0.5rem 0.75rem;
   border: 1px solid var(--field-line);
-  border-radius: 0.75rem;
+  border-radius: var(--radius);
   background: var(--page);
   color: inherit;
   font: inherit;
@@ -221,32 +342,30 @@ textarea {
   resize: vertical;
 }
 
-input[type="checkbox"] {
-  width: 1.25rem;
-  min-height: 1.25rem;
-  margin: 0 0 0 0.5rem;
-  vertical-align: middle;
-  accent-color: var(--accent);
-}
-
 .helptext {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
 }
 
 .errorlist {
-  color: var(--accent);
+  color: var(--error);
   font-weight: 600;
 }
 
-/* Rating stars and the pills are plain radio buttons with a new look. The real inputs are
-   still there, just see-through, so keyboards and screen readers work and no JavaScript is needed. */
+[aria-invalid] {
+  border-color: var(--error); /* Django marks the fields that need fixing. */
+}
+
+/* Stars, categories and "Who can see it?" are plain radio buttons with a new look. The real inputs
+   are still there, just see-through, so keyboards and screen readers work without any JavaScript. */
 
 #id_rating,
 #id_category,
 #id_visibility {
   display: flex;
   flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
 }
 
 #id_rating label,
@@ -254,6 +373,7 @@ input[type="checkbox"] {
 #id_visibility label {
   display: block;
   position: relative;
+  border-radius: var(--radius);
   cursor: pointer;
 }
 
@@ -268,19 +388,18 @@ input[type="checkbox"] {
 #id_category label:has(:focus-visible),
 #id_visibility label:has(:focus-visible) {
   outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 
 #id_rating label {
-  padding-right: 0.4rem;
   color: var(--field-line);
   font-size: 0; /* Hides "3 stars" from view but not from screen readers. */
 }
 
 #id_rating label::before {
   content: "★";
-  display: inline-block; /* Lets it grow and shrink. */
-  font-size: 2.25rem;
-  line-height: 1.25;
+  font-size: 2.5rem;
+  line-height: 1.2;
 }
 
 /* Lit up: the chosen star and all before it or, while pointing, everything up to the pointer. */
@@ -290,17 +409,21 @@ input[type="checkbox"] {
   color: var(--accent);
 }
 
-#id_category,
-#id_visibility {
-  gap: 0.5rem;
-  margin-top: 0.4rem;
+#id_visibility label {
+  padding: 0.5rem 1.25rem;
+  border: 1px solid var(--field-line);
 }
 
-#id_category label,
-#id_visibility label {
-  padding: 0.5rem 1.1rem;
-  border: 1px solid var(--field-line);
-  border-radius: 999px;
+#id_category {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr));
+}
+
+#id_category label {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: var(--cover);
 }
 
 #id_category label:has(:checked),
@@ -310,69 +433,119 @@ input[type="checkbox"] {
   color: var(--page);
 }
 
+.quick-add {
+  display: flex;
+  align-items: end;
+  gap: 0.5rem;
+}
+
+.quick-add div {
+  flex: 1; /* The text box takes whatever room the button leaves. */
+}
+
+/* Log in and Sign up: the five categories side by side, and what LogIt is for. */
+
+.strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+
+.strip span {
+  display: grid;
+  place-items: center;
+  height: clamp(6rem, 24vw, 11rem);
+  background: var(--cover);
+}
+
+.strip .icon {
+  width: 50%;
+  height: 50%;
+  color: var(--accent);
+}
+
+.promise {
+  max-width: 30rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
 /* My lists */
 
 .lists {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
   gap: 1rem;
-  margin-top: 1.5rem;
 }
 
-.lists .card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.5rem;
+.lists .cover {
   height: 100%;
-  min-height: 9rem;
-  text-decoration: none;
 }
 
 .lists strong {
-  font-size: 1.35rem;
-  font-weight: 800;
-  line-height: 1.15;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 
-.lists .muted {
-  margin-top: auto; /* Sits at the bottom of the card. */
+.lists .cover span {
+  font-size: 0.875rem;
 }
 
 /* List page */
 
+main > .cover {
+  gap: 0.5rem;
+  min-height: 16rem;
+}
+
+main > .cover .icon {
+  right: -2rem;
+  width: clamp(10rem, 40vw, 16rem);
+  height: clamp(10rem, 40vw, 16rem);
+}
+
 .stats {
   display: flex;
   gap: 2rem;
-  margin: 1.5rem 0 0;
-  color: var(--muted);
+  margin-top: 0.75rem;
 }
 
 .stats b {
   display: block;
-  color: var(--text);
   font-size: 2.5rem;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
 }
 
-.podium {
-  --gap: clamp(0.4rem, 2vw, 0.75rem);
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  align-items: end;
-  gap: var(--gap);
+summary {
+  width: fit-content;
+  list-style: none;
 }
 
-.podium li {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: clamp(0.5rem, 2.5vw, 1.25rem);
+summary::-webkit-details-marker {
+  display: none;
+}
+
+details[open] > .button {
+  margin-bottom: 1rem;
+}
+
+.podium {
+  --gap: 0.5rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--gap);
+  text-align: center;
 }
 
 .podium strong {
-  display: -webkit-box; /* Cuts a name off after three lines, so 1st always stands tallest. */
+  display: -webkit-box; /* Cuts a name off after three lines. The diary shows it in full. */
   overflow: hidden;
   line-height: 1.25;
   -webkit-box-orient: vertical;
@@ -380,73 +553,62 @@ input[type="checkbox"] {
 }
 
 .podium .stars {
-  font-size: 0.85rem; /* Small enough that three cards fit side by side on a 320px phone. */
+  font-size: 0.875rem;
 }
 
-.podium .new {
-  border-color: var(--accent);
-}
-
+/* The step they stand on. */
 .podium b {
-  color: var(--muted);
-  font-size: 2.75rem;
-  font-weight: 800;
+  display: block;
+  margin-top: 0.5rem;
+  padding-top: 0.75rem;
+  border-radius: var(--radius) var(--radius) 0 0;
+  font-size: 2.5rem;
+  font-weight: 700;
   line-height: 1;
 }
 
-/* The page lists 1st, 2nd, 3rd in order; these place 1st in the middle, standing tallest. */
+/* The page lists 1st, 2nd, 3rd in order; these place 1st in the middle, on the tallest step. */
 .podium li:nth-child(1) {
   order: 2;
-  min-height: 14rem;
 }
 
 .podium li:nth-child(1) b {
-  color: var(--accent);
+  height: 9rem;
+  background: var(--accent);
+  color: var(--page);
 }
 
 .podium li:nth-child(2) {
   order: 1;
-  min-height: 12.25rem;
+}
+
+.podium li:nth-child(2) b {
+  height: 6.5rem;
+  background: var(--drawing);
 }
 
 .podium li:nth-child(3) {
   order: 3;
-  min-height: 10.75rem;
 }
 
-.quick-add {
-  display: flex;
-  align-items: end;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-}
-
-.quick-add div {
-  flex: 1; /* The text box takes whatever room the button leaves. */
-}
-
-.queue {
-  margin-top: 0.5rem;
+.podium li:nth-child(3) b {
+  height: 4.5rem;
+  background: var(--cover);
 }
 
 .queue li,
-.people li {
+.people li,
+.diary li {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.75rem;
   padding: 0.75rem 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--highest);
 }
 
-.queue strong {
-  flex: 1; /* Pushes "Rate it" and the cross to the right. */
-}
-
-.queue a {
-  padding: 0.6rem 1.1rem;
-  border: 1px solid var(--field-line);
-  border-radius: 999px;
-  text-decoration: none;
+.queue strong,
+.diary div {
+  flex: 1; /* Pushes the buttons to the right. */
 }
 
 .queue button {
@@ -462,115 +624,131 @@ input[type="checkbox"] {
 }
 
 .people a {
-  flex: 1 1 10rem; /* Buttons sit to the right or, when that leaves under 10rem, below. */
+  flex: 1 1 8rem; /* Buttons sit to the right or, when that leaves under 8rem, below. */
   text-decoration: none;
 }
 
 .diary li {
-  display: grid;
-  grid-template-columns: 4rem 1fr auto;
+  align-items: start;
   gap: 1rem;
   padding: 1rem 0;
-  border-bottom: 1px solid var(--line);
+}
+
+.diary strong {
+  font-size: 1.25rem;
+  line-height: 1.25;
 }
 
 .diary time {
+  flex: none;
+  width: 4rem;
   color: var(--muted);
-  font-size: 0.8rem;
-  text-align: center;
+  font-size: 0.875rem;
 }
 
 .diary time b {
   display: block;
   color: var(--text);
-  font-size: 1.6rem;
-  line-height: 1.1;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
 }
 
-.diary p {
-  margin: 0.25rem 0 0;
-}
+/* Motion: only for people who haven't asked their device for less of it. Nothing is said by movement
+   alone, and nothing moves just because the pointer is over it. */
 
-/* Motion: only for people who haven't asked their device for less of it. Everyone else still gets
-   the message and the coral outline, so nothing is said by movement alone. */
+button:hover,
+.button:hover,
+a.cover:hover {
+  filter: brightness(1.1);
+}
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Opening a list, its cover grows into the top of its page, and shrinks back on the way out. The
+     browser matches the two covers by view-transition-name, which is in the HTML because it holds
+     the list's number. */
+  @view-transition {
+    navigation: auto;
+  }
+
+  .cover {
+    view-transition-class: cover;
+  }
+
+  /* Show only the new page. By default the browser fades from a picture of the old page, which it
+     sometimes takes before that page is painted: a white flash. */
+  ::view-transition-old(*) {
+    display: none;
+  }
+
+  ::view-transition-new(*) {
+    animation: none;
+  }
+
+  /* The two covers have different shapes, so the new one is cropped to the box while it grows. */
+  ::view-transition-new(*.cover) {
+    height: 100%;
+    overflow: clip;
+    border-radius: var(--radius);
+    object-fit: cover;
+    object-position: left bottom;
+  }
+
   button,
-  .queue a,
-  .lists .card,
-  #id_category label,
-  #id_visibility label,
-  #id_rating label::before {
+  .button,
+  a.cover {
     transition:
-      scale 0.1s,
-      translate 0.15s;
+      filter 0.15s,
+      scale 0.1s;
   }
 
   button:active,
-  .queue a:active,
-  .lists .card:active,
-  #id_category label:active,
-  #id_visibility label:active {
-    scale: 0.95;
+  .button:active {
+    scale: 0.97;
   }
 
-  .lists .card:hover {
-    translate: 0 -3px;
+  button[aria-busy]::after {
+    animation: turn 0.8s linear infinite;
   }
 
-  #id_rating label:hover::before {
-    scale: 1.15;
+  .new,
+  details[open] > form {
+    animation: arrive 0.25s ease-out;
   }
 
-  #id_rating label:has(:checked)::before {
-    animation: bounce 0.3s;
+  /* The one big moment: a new top-3 entry, or a brand-new list's cover, rises up the page. It starts
+     slow, speeds up, and lands softly. */
+  .podium .new {
+    animation: none; /* Only the name moves. The step stays where it is. */
   }
 
-  .new {
-    animation: pop 0.35s backwards;
-  }
-
-  /* The big moment: a new top-3 entry (or a brand-new list's title) rises up the page. */
-  .podium .new,
-  .created ~ h1 {
+  .podium .new div,
+  .created ~ .cover {
+    position: relative;
     z-index: 1;
-    transform-origin: bottom;
-    animation: rise 0.9s;
+    animation: rise 0.7s cubic-bezier(0.7, 0, 0.2, 1);
   }
 
-  /* Entries it beat wait in their old place, then get knocked down one as it lands. */
-  .podium .new ~ li:nth-child(2) {
-    animation: from-1st 0.35s 0.5s backwards;
+  /* The entries it beat wait on their old step, then move down one as it lands. */
+  .podium .new ~ li:nth-child(2) div {
+    animation: from-1st 0.3s 0.35s backwards ease-out;
   }
 
-  .podium .new ~ li:nth-child(3) {
-    animation: from-2nd 0.35s 0.5s backwards;
-  }
-
-  /* Their new numbers only show up once they've been knocked down. */
-  .podium .new ~ li b {
-    animation: pop 0.35s 0.5s backwards;
-  }
-
-  /* Shaking always means "no", never "well done". */
-  .errorlist {
-    animation: shake 0.3s;
+  .podium .new ~ li:nth-child(3) div {
+    animation: from-2nd 0.3s 0.35s backwards ease-out;
   }
 }
 
-@keyframes bounce {
-  50% {
-    scale: 1.35;
+@keyframes turn {
+  to {
+    rotate: 1turn;
   }
 }
 
-@keyframes pop {
+@keyframes arrive {
   from {
     opacity: 0;
-    translate: 0 0.75rem;
-  }
-  60% {
-    translate: 0 -0.2rem;
+    translate: 0 0.5rem;
   }
 }
 
@@ -578,39 +756,21 @@ input[type="checkbox"] {
   from {
     opacity: 0;
     translate: 0 70vh;
-    animation-timing-function: cubic-bezier(0.6, 0, 1, 0.4); /* Starts slow, then speeds up. */
   }
-  20% {
+  30% {
     opacity: 1;
-  }
-  60% {
-    translate: 0 -1.25rem; /* Shoots a little past its place... */
-  }
-  80% {
-    translate: 0;
-    scale: 1.04 0.94; /* ...and lands with a squash. */
   }
 }
 
-/* 1st stands in the middle, 2nd on the left, 3rd on the right. */
+/* 1st stands in the middle, 2nd on the left, 3rd on the right, each on a lower step. */
 @keyframes from-1st {
   from {
-    translate: calc(100% + var(--gap));
+    translate: calc(100% + var(--gap)) -2.5rem;
   }
 }
 
 @keyframes from-2nd {
   from {
-    translate: calc(-200% - 2 * var(--gap));
-  }
-}
-
-@keyframes shake {
-  25%,
-  75% {
-    translate: -0.4rem;
-  }
-  50% {
-    translate: 0.4rem;
+    translate: calc(-200% - 2 * var(--gap)) -2rem;
   }
 }

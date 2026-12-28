@@ -1,4 +1,5 @@
 <li>
+  {% include "friends/avatar.html" %}
   <a href="{% url 'profile' person.username %}">
     <strong>{{ person.display_name|default:person.username }}</strong>
     <span class="muted">@{{ person.username }}</span>

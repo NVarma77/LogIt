@@ -9,6 +9,7 @@ from django.views.decorators.http import require_POST
 from apps.accounts.requests import AuthenticatedRequest
 from apps.catalog.models import Topic
 from apps.catalog.services import find_topic
+from apps.friends.services import between
 from apps.lists.forms import EntryForm, ListSettingsForm, NewListForm, ToTryForm
 from apps.lists.models import Entry, List, ToTry
 from apps.lists.services import add_entry, add_to_try, create_list, save_entry, save_list
@@ -69,6 +70,7 @@ def list_detail(request: HttpRequest, pk: int) -> HttpResponse:
     top3 = sorted(entries, key=lambda e: e.rating, reverse=True)[:3]
     average = sum(e.rating for e in entries) / len(entries) if entries else None
     queue = ToTry.objects.filter(list=the_list).select_related("item").order_by("-created_at")
+    is_owner = the_list.owner == request.user
     return render(
         request,
         "lists/list_detail.html",
@@ -82,7 +84,10 @@ def list_detail(request: HttpRequest, pk: int) -> HttpResponse:
             # only animated once.
             "just_logged": request.session.pop("just_logged", None),
             "just_queued": request.session.pop("just_queued", None),
-            "is_owner": the_list.owner == request.user,
+            "is_owner": is_owner,
+            "can_add_friend": request.user.is_authenticated
+            and not is_owner
+            and not between(request.user, the_list.owner).exists(),
             # These post to new_entry and new_to_try, which also show any errors.
             "form": EntryForm(),
             "to_try_form": ToTryForm(),

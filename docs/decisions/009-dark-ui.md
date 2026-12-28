@@ -1,6 +1,8 @@
 # 009: A dark UI from one hand-written stylesheet
 
-Status: Accepted (2026-12-24)
+Status: Accepted (2026-12-24). [016](016-category-covers.md) replaced the look on 2026-12-28: a color per
+category, forms behind a button, no bounces, and errors that turn red instead of shaking. The approach still
+holds: one hand-written file, dark only, real radio buttons underneath, and a top 3 that's never stored.
 
 ## Context
 The app had no styling at all. Neel wants it dark, fun, and snappy, and fairly minimal. It's 9

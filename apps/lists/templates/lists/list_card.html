@@ -1,7 +1,8 @@
 <li>
-  <a class="card" href="{% url 'list_detail' list.pk %}">
-    <span class="chip">{{ list.topic.category }}</span>
+  {# The list's own page has a cover with the same name, so the browser turns one into the other. #}
+  <a class="cover" data-category="{{ list.topic.category }}" href="{% url 'list_detail' list.pk %}" style="view-transition-name: list-{{ list.pk }}">
+    {% include "lists/icon.html" with category=list.topic.category %}
     <strong>{{ list.topic }}</strong>
-    <span class="muted">{{ list.entry_count }} logged · {{ list.get_visibility_display|lower }}</span>
+    <span>{{ list.entry_count }} logged · {{ list.get_visibility_display|lower }}</span>
   </a>
 </li>

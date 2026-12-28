@@ -69,7 +69,8 @@ def test_new_top_3_entry_is_marked_on_the_podium(client: Client, owner: User) ->
     make_entry(the_list, "Ulysses", 4)
     client.force_login(owner)
     page = client.post(f"/lists/{the_list.pk}/entries/new/", entry_data(), follow=True)
-    assert page.content.decode().count('<li class="card new">') == 1
+    podium = page.content.decode().split('<ol class="podium">')[1].split("</ol>")[0]
+    assert re.findall(r'<li class="new">\s*<div>\s*<strong>(\w+)', podium) == ["Dune"]
 
 
 def test_every_change_says_what_happened(client: Client, owner: User) -> None:

@@ -40,10 +40,12 @@ def test_account_pages_need_login(client: Client, path: str) -> None:
     assert client.get(path)["Location"] == f"/login/?next={path}"
 
 
-def test_account_page_links_to_the_other_two(client: Client, user: User) -> None:
+def test_every_page_leads_to_the_account_page_and_on_from_there(client: Client, user: User) -> None:
+    assert '<a href="/me/" aria-label="Your account">' in client.get("/lists/").content.decode()
     page = client.get("/me/").content.decode()
     assert 'href="/me/password/"' in page
     assert 'href="/me/delete/"' in page
+    assert '<form method="post" action="/logout/">' in page
 
 
 def test_change_display_name(client: Client, user: User) -> None:

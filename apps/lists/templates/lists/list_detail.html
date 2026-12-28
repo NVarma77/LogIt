@@ -1,42 +1,54 @@
 {% extends "base.html" %}
 {% load ratings static %}
 {% block title %}{{ list.topic }}{% endblock %}
+{% block category %}{{ list.topic.category }}{% endblock %}
+{% block description %}{{ entries|length }} logged by {{ list.owner.display_name|default:list.owner.username }}{% endblock %}
 {% block content %}
-  <span class="chip">{{ list.topic.category }}</span>
-  <h1>{{ list.topic }}</h1>
-  <p class="muted">
-    by <a href="{% url 'profile' list.owner.username %}">{{ list.owner.display_name }} @{{ list.owner.username }}</a> · {{ list.get_visibility_display|lower }}
-    {% if is_owner %}· <a href="{% url 'edit_list' list.pk %}">Edit list</a>{% endif %}
-  </p>
+  <div class="cover" style="view-transition-name: list-{{ list.pk }}">
+    {% include "lists/icon.html" with category=list.topic.category %}
+    <h1>{{ list.topic }}</h1>
+    <div class="title">
+      <p>
+        by <a href="{% url 'profile' list.owner.username %}">{{ list.owner.display_name }} @{{ list.owner.username }}</a> · {{ list.get_visibility_display|lower }}
+        {% if is_owner %}· <a href="{% url 'edit_list' list.pk %}">Edit list</a>{% endif %}
+      </p>
+      {% if can_add_friend %}
+        {% include "friends/buttons.html" with person=list.owner yes="Add friend" %}
+      {% endif %}
+    </div>
+    {% if entries %}
+      <p class="stats">
+        <span{% if just_logged %} class="new"{% endif %}><b>{{ entries|length }}</b> logged</span>
+        <span><b>{{ average|floatformat:1 }}</b> average</span>
+      </p>
+    {% endif %}
+  </div>
 
-  {% if entries %}
-    <p class="stats">
-      <span{% if just_logged %} class="new"{% endif %}><b>{{ entries|length }}</b> logged</span>
-      <span><b>{{ average|floatformat:1 }}</b> average</span>
-    </p>
+  {% if is_owner %}
+    <details{% if not entries %} open{% endif %}>
+      <summary class="button">Log something</summary>
+      <form class="card" method="post" action="{% url 'new_entry' list.pk %}">
+        {% csrf_token %}
+        {{ form.as_div }}
+        <button>Log it</button>
+      </form>
+      <script src="{% static 'core/today.js' %}"></script>
+    </details>
   {% endif %}
 
   {% if top3|length == 3 %}
     <h2>Top 3</h2>
     <ol class="podium">
       {% for entry in top3 %}
-        <li class="card{% if entry.pk == just_logged %} new{% endif %}">
+        <li{% if entry.pk == just_logged %} class="new"{% endif %}>
+          <div>
+            <strong>{{ entry.item }}</strong>
+            {{ entry.rating|stars }}
+          </div>
           <b>{{ forloop.counter }}</b>
-          <strong>{{ entry.item }}</strong>
-          {{ entry.rating|stars }}
         </li>
       {% endfor %}
     </ol>
-  {% endif %}
-
-  {% if is_owner %}
-    <h2>Log something</h2>
-    <form class="card" method="post" action="{% url 'new_entry' list.pk %}">
-      {% csrf_token %}
-      {{ form.as_div }}
-      <button>Log it</button>
-    </form>
-    <script src="{% static 'core/today.js' %}"></script>
   {% endif %}
 
   {% if is_owner or queue %}
@@ -48,19 +60,21 @@
         <button>Add</button>
       </form>
     {% endif %}
-    <ul class="queue">
-      {% for to_try in queue %}
-        <li{% if to_try.pk == just_queued %} class="new"{% endif %}>
-          <strong>{{ to_try.item }}</strong>
-          {% if is_owner %}
-            <a href="{% url 'new_entry' list.pk %}?item={{ to_try.item.name|urlencode }}">Rate it</a>
-            <form method="post" action="{% url 'delete_to_try' to_try.pk %}">
-              {% csrf_token %}<button aria-label="Remove {{ to_try.item }}">✕</button>
-            </form>
-          {% endif %}
-        </li>
-      {% endfor %}
-    </ul>
+    {% if queue %}
+      <ul class="queue">
+        {% for to_try in queue %}
+          <li{% if to_try.pk == just_queued %} class="new"{% endif %}>
+            <strong>{{ to_try.item }}</strong>
+            {% if is_owner %}
+              <a class="button quiet" href="{% url 'new_entry' list.pk %}?item={{ to_try.item.name|urlencode }}">Rate it</a>
+              <form method="post" action="{% url 'delete_to_try' to_try.pk %}">
+                {% csrf_token %}<button aria-label="Remove {{ to_try.item }}">✕</button>
+              </form>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
   {% endif %}
 
   <h2>Diary</h2>
