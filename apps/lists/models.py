@@ -15,6 +15,14 @@ class ListQuerySet(models.QuerySet["List"]):
             return self.filter(models.Q(is_public=True) | models.Q(owner=user))
         return self.filter(is_public=True)
 
+    def for_cards(self) -> "ListQuerySet":
+        """What list_card.html shows, newest first."""
+        return (
+            self.select_related("topic__category")
+            .annotate(entry_count=models.Count("entry"))
+            .order_by("-created_at")
+        )
+
 
 class List(models.Model):
     """A user's collection under one topic."""

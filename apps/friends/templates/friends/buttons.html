@@ -1,0 +1,13 @@
+{# "yes" and "no" are the words on the buttons. Leave one out to leave out its button. #}
+<div class="choices">
+  {% if yes %}
+    <form method="post" action="{% url 'add_friend' person.username %}">
+      {% csrf_token %}<button aria-label="{{ yes }}: {{ person.username }}">{{ yes }}</button>
+    </form>
+  {% endif %}
+  {% if no %}
+    <form method="post" action="{% url 'remove_friend' person.username %}">
+      {% csrf_token %}<button class="quiet" aria-label="{{ no }}: {{ person.username }}">{{ no }}</button>
+    </form>
+  {% endif %}
+</div>

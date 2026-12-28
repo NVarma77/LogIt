@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ person.username }}{% endblock %}
+{% block content %}
+  <h1>{{ person.display_name|default:person.username }}</h1>
+  <p class="muted">@{{ person.username }}{% if friendship.accepted_at %} · your friend{% endif %}</p>
+
+  {% if person == user %}
+    <p class="muted">This is your profile. Other people only see your public lists.</p>
+  {% elif user.is_authenticated %}
+    {% if not friendship %}
+      {% include "friends/buttons.html" with yes="Add friend" %}
+    {% elif friendship.accepted_at %}
+      {% include "friends/buttons.html" with no="Remove friend" %}
+    {% elif friendship.from_user_id == user.pk %}
+      {% include "friends/buttons.html" with no="Cancel request" %}
+    {% else %}
+      {% include "friends/buttons.html" with yes="Accept friend request" no="Decline" %}
+    {% endif %}
+  {% endif %}
+
+  <h2>Lists</h2>
+  <ul class="lists">
+    {% for list in lists %}
+      {% include "lists/list_card.html" %}
+    {% empty %}
+      <li class="muted">No public lists yet.</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

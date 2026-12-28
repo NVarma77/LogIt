@@ -10,13 +10,7 @@
   </form>
   <ul class="lists">
     {% for list in lists %}
-      <li>
-        <a class="card" href="{% url 'list_detail' list.pk %}">
-          <span class="chip">{{ list.topic.category }}</span>
-          <strong>{{ list.topic }}</strong>
-          <span class="muted">{{ list.entry_count }} logged · {{ list.is_public|yesno:"public,private" }}</span>
-        </a>
-      </li>
+      {% include "lists/list_card.html" %}
     {% empty %}
       <li class="muted">No lists yet. Start your first one above.</li>
     {% endfor %}

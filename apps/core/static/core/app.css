@@ -411,6 +411,7 @@ input[type="checkbox"] {
   display: flex;
   align-items: end;
   gap: 0.5rem;
+  margin-top: 0.75rem;
 }
 
 .quick-add div {
@@ -421,7 +422,8 @@ input[type="checkbox"] {
   margin-top: 0.5rem;
 }
 
-.queue li {
+.queue li,
+.people li {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -446,6 +448,15 @@ input[type="checkbox"] {
   border: 0;
   background: none;
   color: var(--muted);
+}
+
+.people li {
+  flex-wrap: wrap;
+}
+
+.people a {
+  flex: 1 1 10rem; /* Buttons sit to the right or, when that leaves under 10rem, below. */
+  text-decoration: none;
 }
 
 .diary li {

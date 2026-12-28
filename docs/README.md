@@ -4,9 +4,10 @@ A record of everything built in LogIt so far: what each slice did, the decisions
 the concepts it touched. The product plan is the [main README](../README.md); full reasoning is
 in [decisions/](decisions/); the step-by-step record (including mistakes) is [ai-log.md](ai-log.md).
 
-Status (2026-12-26): Phase 1 done and [live](https://logit-jmv1.onrender.com/). The dark UI, the to-try
-queue, the account page, and fixing names are built. Next are the last two basics: friends and password
-resets. Phase 2 has its eval and trigram baseline, and waits until those are done.
+Status (2026-12-28): Phase 1 done and [live](https://logit-jmv1.onrender.com/). The dark UI, the to-try
+queue, the account page, fixing names, and profiles and friends are built. Next are the last two basics:
+lists that only friends can see, and password resets. Phase 2 has its eval and trigram baseline, and waits
+until those are done.
 
 ## Slices at a glance
 
@@ -23,8 +24,9 @@ resets. Phase 2 has its eval and trigram baseline, and waits until those are don
 | 8 | 2026-12-25 | To-try queue on each list, `created_at` on entries and topics | [010](decisions/010-to-try-queue.md) |
 | 9 | 2026-12-26 | Account page: details, password, delete account | [011](decisions/011-account-page.md) |
 | 10 | 2026-12-26 | Fix the name of an entry or a list; the date box uses your own date | [012](decisions/012-fixing-names.md), [013](decisions/013-date-box-javascript.md) |
+| 11 | 2026-12-28 | Profiles, finding people, friend requests | [014](decisions/014-friends.md) |
 
-Tests: 123, all passing. CI runs ruff, ruff format, mypy (strict), `makemigrations --check`, pytest.
+Tests: 152, all passing. CI runs ruff, ruff format, mypy (strict), `makemigrations --check`, pytest.
 
 ## Slice 0: foundations
 - **Stack:** Django monolith, server-rendered templates, Postgres 18 from day one (search runs on
@@ -121,6 +123,16 @@ Tests: 123, all passing. CI runs ruff, ruff format, mypy (strict), `makemigratio
   eight lines, and everything still works without it.
 - Fixed an old bug: pressing Enter on "Did you mean" picked the first suggestion.
 
+## Slice 11: profiles and friends
+- Everyone has a profile at `/@username/` with their name and public lists, never their email.
+- The Friends page finds someone by their whole username, answers requests, and removes friends.
+- Both people have to agree. One new table, with one row per pair: a request first, a friendship once
+  it's accepted.
+- Two actions do everything. Add asks, or says yes if they already asked. Remove unfriends, says no, or
+  takes a request back.
+- Two people pressing at the same moment can't break it: the database allows one row per pair.
+- Friends don't see anything extra yet. That's the next slice.
+
 ## Concepts to be able to explain
 - Why a custom User model has to come before the first migration.
 - App rules vs database constraints, and why both (friendly errors vs guarantees).
@@ -147,6 +159,9 @@ Tests: 123, all passing. CI runs ruff, ruff format, mypy (strict), `makemigratio
 - A script that improves a page which also works without it.
 - What Enter does in a form: it presses the first button.
 - One query with an "or" across two tables vs two simple ones, and measuring which is faster.
+- Race conditions: "look, then save" breaks when the answer changes in between, and a database rule
+  settles it.
+- One row per pair vs two rows, and friends (both agree) vs follows (one-way).
 - Twelve-factor config, structured logging, request IDs, log injection.
 - Multi-stage Docker builds, deploy-after-CI, free-plan tradeoffs (sleeping services, limits).
 
@@ -162,13 +177,16 @@ Tests: 123, all passing. CI runs ruff, ruff format, mypy (strict), `makemigratio
   them and login didn't, so someone with such a password could never log in.
 - Adding an `auto_now_add` column gives every old row the time of the migration, even if the column
   can be empty. Tests start with an empty database, so only trying it on real data showed it.
-
 - Working in Chrome doesn't mean working in Safari: they put a half-filled form back at different
   moments, so one of them could have lost the date you picked.
 - "Saved." can hide a bug: the page said it after ignoring what was typed. Trying things nobody planned
   for (retype, then Enter) found it.
+- "Nothing scrolls sideways" doesn't mean it looks right: on a phone, two buttons squeezed a name into a
+  column a few letters wide.
+- A test that calls an address directly won't notice a button that goes to the wrong one.
 
 ## Next
-- Finish the basics first: friends and password resets (see the [roadmap](../README.md#roadmap)).
+- Finish the basics first: lists that only friends can see, then password resets (see the
+  [roadmap](../README.md#roadmap)).
 - Later: Phase 2, pgvector plus an embedding model, scored by the same eval (needs a go-ahead first).
 - Later: a groups feature with per-group roles (that's where RBAC belongs).

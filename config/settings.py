@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     "apps.catalog",
     "apps.lists",
     "apps.search",
+    "apps.friends",
 ]
 
 MIDDLEWARE = [

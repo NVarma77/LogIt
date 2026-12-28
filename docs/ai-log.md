@@ -2,6 +2,58 @@
 
 What Claude did, what Neel reviewed or rewrote, and what Claude got wrong. Newest first.
 
+## 2026-12-28 — Slice 11: profiles and friends
+
+**Neel decided**
+- OK'd friends in two steps: profiles and requests now, then lists that only friends can see.
+- OK'd that both people have to agree, instead of one-way follows.
+
+**Claude did, and why**
+- One new table with one row per pair of people. A request becomes a friendship by filling in the date,
+  so there can't be half a friendship. ADR 014.
+- Two actions, add and remove, instead of separate ones for asking, accepting, declining, canceling, and
+  unfriending. Fewer addresses to protect, and pressing twice does no harm.
+- Adding doesn't look for a request first, because the answer could change before it's saved. The
+  database allows one row per pair, and that settles it.
+- Profiles at `/@username/` show the lists a visitor could already open, through the same `visible_to`
+  rule as everywhere else. Your own profile shows your private lists too, and says others can't see them.
+- Finding someone takes the whole username, so nobody can browse who's on LogIt. "@name" works too,
+  because that's how the pages write it.
+- Its own app, `apps/friends`, so everything about friends is in one folder.
+- My lists and profiles share one card and one query, so they can't drift apart. The name on a list page
+  links to its owner's profile.
+- The delete-account page now says friendships go too.
+
+**Verified (real results)**
+- 152 tests passed (29 new); ruff, ruff format, mypy, `makemigrations --check` clean (in Docker).
+- 31 deliberate breaks, each in its own copy of the project (accepting your own request, a yes to one
+  person counting for everyone, private lists on profiles, ...): all caught by the test meant for them.
+- 1,600 races between two connections: both asking at once, double-clicks, accepting while the other
+  takes it back. All ended right, without errors. The obvious version ("look first, then save") gave 800
+  error pages, and made people friends 205 times after the request was taken back.
+- With 100,000 people and a million rows, finding your friends takes 1.2 ms. A simpler-looking query took
+  22.9 ms.
+- In Chrome with two made-up accounts: find, ask, accept, and the profile in every state. 7 pages at 320,
+  375, and 768 px, with the longest names allowed: none scroll sideways.
+- Production image, debug off: 17 of 17 checks (HTML in a name is escaped, a signed-out visitor sees only
+  public lists, ...). No emails or search words in its log.
+- On a copy of the local database, which hadn't run since before Slice 8, the three waiting migrations
+  ran cleanly and no rows were lost.
+- **Not checked:** a real phone, Firefox, Safari.
+
+**Claude got wrong**
+- On a phone, Accept and Decline squeezed the name into a column a few letters wide. The check for
+  sideways scrolling passed; only looking at it showed the problem.
+- The first tests called the addresses directly, so a break where "Accept" declined went unnoticed. Now
+  they find the real button and press it.
+- The first tests also missed that a yes to one person isn't a yes to another, and that a profile shows
+  only its owner's lists.
+- The new Friends link pushes "Log out" onto a second line on most phones. Left as it is, because the fix
+  (moving it to the account page) is Neel's call.
+
+**Not reviewed yet**
+- Neel tried finding someone and asking them, on their own laptop. Not accepting yet, and not the code.
+
 ## 2026-12-26 — Slice 10: fixing names, and the right date
 
 **Neel decided**

@@ -59,7 +59,7 @@ def test_display_name_never_hides_the_username(client: Client, user: User, other
     user.display_name = "Other"  # Display names aren't unique, so this is allowed.
     user.save()
     page = client.get(f"/lists/{make_list(user).pk}/").content.decode()
-    assert "by Other @Reader" in page
+    assert "Other @Reader</a>" in page
 
 
 @pytest.mark.parametrize("password", ["", "wrong"])

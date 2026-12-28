@@ -1,0 +1,7 @@
+<li>
+  <a class="card" href="{% url 'list_detail' list.pk %}">
+    <span class="chip">{{ list.topic.category }}</span>
+    <strong>{{ list.topic }}</strong>
+    <span class="muted">{{ list.entry_count }} logged · {{ list.is_public|yesno:"public,private" }}</span>
+  </a>
+</li>

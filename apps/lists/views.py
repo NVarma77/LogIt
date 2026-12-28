@@ -1,7 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
-from django.db.models import Count
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -18,12 +17,7 @@ from apps.search.services import suggest_topics
 
 @login_required
 def my_lists(request: AuthenticatedRequest) -> HttpResponse:
-    lists = (
-        List.objects.filter(owner=request.user)
-        .select_related("topic__category")
-        .annotate(entry_count=Count("entry"))
-        .order_by("-created_at")
-    )
+    lists = List.objects.filter(owner=request.user).for_cards()
     # The form posts to new_list, which also shows any errors and suggestions.
     return render(request, "lists/my_lists.html", {"lists": lists, "form": NewListForm()})
 

@@ -12,6 +12,7 @@
       <a class="logo" href="{% url 'home' %}">LogIt</a>
       {% if user.is_authenticated %}
         <a href="{% url 'my_lists' %}">My lists</a>
+        <a href="{% url 'friends' %}">Friends</a>
         <a class="muted" href="{% url 'me' %}">{{ user.username }}</a>
         <form method="post" action="{% url 'logout' %}">
           {% csrf_token %}<button class="quiet">Log out</button>

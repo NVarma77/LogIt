@@ -30,6 +30,7 @@ created, so the topic space stays clean instead of splitting into duplicates
 - Item      The thing being rated (a specific movie, restaurant, book, etc.).
 - Entry     A user's rating, review, and date for an item.
 - To try    An item saved on a list for later, not rated yet. Logging it takes it off.
+- Friend    Another user, once you've both agreed to it.
 
 Key design decision: are Items shared across users (two people logging the same
 restaurant point to one Item) or stored separately per list? Shared items make social
@@ -77,7 +78,8 @@ Done when: you can log real things for a week without friction.
 - [x] Account page: edit your details, change your password, delete your account
 - [ ] Reset a forgotten password by email
 - [x] Fix a name: an entry's item or a list's topic
-- [ ] Friends: profiles, find people, add and remove friends, see their lists
+- [x] Friends: profiles, find people, add and remove friends
+- [ ] Lists that only friends can see
 Done when: a friend can sign up, find you, and use it without your help.
 Phases 2 to 4 wait until then.
 
@@ -91,7 +93,7 @@ Done when: top-3 accuracy on the eval set meets a target you set (e.g., 90%).
 
 ### Phase 3: Visibility and Social
 - [x] Public / private lists, with private topics excluded from suggestions
-- [ ] Public profiles
+- [x] Public profiles
 - [ ] Browse public lists by topic
 - [ ] Follow users; activity feed
 - [ ] Invite 5-10 friends as testers

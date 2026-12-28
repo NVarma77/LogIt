@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Friends{% endblock %}
+{% block content %}
+  <h1>Friends</h1>
+  <form class="quick-add">
+    {{ form.as_div }}
+    <button>Find</button>
+  </form>
+  <p class="muted">
+    Friends can find you as <a href="{% url 'profile' user.username %}">@{{ user.username }}</a>.
+  </p>
+
+  {% if asked_you %}
+    <h2>Friend requests</h2>
+    <ul class="people">
+      {% for friendship in asked_you %}
+        {% include "friends/person.html" with person=friendship.from_user yes="Accept" no="Decline" %}
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <h2>Your friends</h2>
+  {% if friends %}
+    <ul class="people">
+      {% for person in friends %}
+        {% include "friends/person.html" with no="Remove" %}
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">Nobody yet. Find someone above and ask them.</p>
+  {% endif %}
+
+  {% if you_asked %}
+    <h2>Waiting for an answer</h2>
+    <ul class="people">
+      {% for friendship in you_asked %}
+        {% include "friends/person.html" with person=friendship.to_user no="Cancel request" %}
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endblock %}
