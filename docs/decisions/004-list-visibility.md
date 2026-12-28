@@ -40,3 +40,7 @@ per (owner, topic), enforced by a unique constraint.
 The `(owner, topic)` unique index already serves "my lists". Public browsing by topic (Phase 3) will
 want an index on `(topic, is_public)`. If visibility gains more states (followers-only, shared
 links), `visible_to` stays the single place to change.
+
+## Update (Slice 12): a third choice
+Lists can also be friends-only. `is_public` became `visibility`, and `visible_to` was indeed the only rule
+that had to change (ADR 015).

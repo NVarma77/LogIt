@@ -2,6 +2,49 @@
 
 What Claude did, what Neel reviewed or rewrote, and what Claude got wrong. Newest first.
 
+## 2026-12-28 — Slice 12: lists only friends can see
+
+**Neel decided**
+- OK'd the second step of friends: private, friends only, or public instead of the "Public" checkbox.
+- Asked Claude to push step 1 as well as commit it.
+
+**Claude did, and why**
+- One `visibility` column with three choices replaces `is_public`. Two yes/no columns could contradict each
+  other. ADR 015.
+- Only `visible_to` learned the new rule. The list page and profiles already asked it, so they needed no
+  checks of their own.
+- Wrote the migration by hand. Django's draft removed the old column before adding the new one, which would
+  have lost which lists were public.
+- Chose one simple migration over a safer one in two deploys. The price is a moment of errors on list pages
+  while the site switches over, fine while hardly anyone uses it.
+- The edit page starts on the saved choice, so fixing a list's name doesn't change who sees it.
+- Topics on friends-only lists aren't suggested, not even to friends, because everyone gets the same
+  suggestions.
+- Built it in a separate copy, because Neel was trying step 1 in the running app and a half-finished table
+  change would have broken it.
+
+**Verified (real results)**
+- 160 tests passed (8 new); ruff, ruff format, mypy, `makemigrations --check` clean (in Docker).
+- 17 deliberate breaks, each in its own copy of the project (any member counts as a friend, friends see
+  private lists, asking is enough, ...): 16 caught by the test meant for them. The other one let the form
+  accept a missing choice, and nothing changed, because saving a list checks it too.
+- A rehearsal of the deploy, with the live version and the new one on one database: list pages and profiles
+  failed for 0.7 seconds, and logging in never did. Afterwards everyone was still logged in, and all 8
+  checks passed.
+- The migration forwards, back, and forwards again on a copy of the local data: public stayed public,
+  private stayed private, and undoing it made a friends-only list private.
+- With 100,000 people and 300,000 lists, checking and finding a friends-only list takes 1.4 ms.
+- In Chrome as the owner, a friend, and a signed-out visitor. Unfriending closed the list right away. 6 pages
+  at 320, 375, and 768 px: none scroll sideways.
+- **Not checked:** a real phone, Firefox, Safari.
+
+**Claude got wrong**
+- The first note on your own profile listed who sees what in two sentences, which wrapped badly and
+  repeated what the cards already say. Now it's one short line.
+
+**Not reviewed yet**
+- Neel hasn't tried it or read the code.
+
 ## 2026-12-28 — Slice 11: profiles and friends
 
 **Neel decided**

@@ -1,4 +1,5 @@
 import datetime
+import re
 
 import pytest
 from django.contrib.auth.models import AnonymousUser
@@ -8,6 +9,7 @@ from django.test import Client
 from apps.accounts.models import User
 from apps.accounts.services import register_user
 from apps.catalog.models import Category
+from apps.friends.services import add_friend, remove_friend
 from apps.lists.models import List
 from apps.lists.services import add_entry, create_list
 
@@ -28,13 +30,13 @@ def other() -> User:
     )
 
 
-def make_list(owner: User, topic: str = "Coffee Shops", is_public: bool = False) -> List:
+def make_list(owner: User, topic: str = "Coffee Shops", visibility: str = "private") -> List:
     food = Category.objects.get(name="Food")
-    return create_list(owner=owner, category=food, topic_name=topic, is_public=is_public)
+    return create_list(owner=owner, category=food, topic_name=topic, visibility=visibility)
 
 
 def test_lists_are_private_by_default() -> None:
-    assert List._meta.get_field("is_public").default is False
+    assert List._meta.get_field("visibility").default == "private"
 
 
 def test_one_list_per_topic_per_user(owner: User, other: User) -> None:
@@ -46,10 +48,41 @@ def test_one_list_per_topic_per_user(owner: User, other: User) -> None:
 
 def test_visible_to(owner: User, other: User) -> None:
     private = make_list(owner, "Private Topic")
-    public = make_list(owner, "Public Topic", is_public=True)
-    assert set(List.objects.visible_to(owner)) == {private, public}
+    friends_only = make_list(owner, "Friends Topic", visibility="friends")
+    public = make_list(owner, "Public Topic", visibility="public")
+    assert set(List.objects.visible_to(owner)) == {private, friends_only, public}
     assert set(List.objects.visible_to(other)) == {public}
     assert set(List.objects.visible_to(AnonymousUser())) == {public}
+
+
+@pytest.mark.parametrize("other_asks", [True, False])
+def test_friends_only_lists_open_and_close_with_the_friendship(
+    client: Client, owner: User, other: User, other_asks: bool
+) -> None:
+    friends_only = make_list(owner, visibility="friends")
+    url = f"/lists/{friends_only.pk}/"
+    client.force_login(other)
+    first, second = (other, owner) if other_asks else (owner, other)
+    assert client.get(url).status_code == 404
+    add_friend(first, second)
+    assert client.get(url).status_code == 404  # Asking isn't enough.
+    add_friend(second, first)
+    assert client.get(url).status_code == 200
+    assert "friends only" in client.get(url).content.decode()
+    assert Client().get(url).status_code == 404
+    remove_friend(first, second)
+    assert client.get(url).status_code == 404
+
+
+def test_a_friend_of_a_friend_is_not_a_friend(owner: User, other: User) -> None:
+    third = register_user(username="Third", email="third@example.com", password="correct-horse-1")
+    make_list(owner, visibility="friends")
+    make_list(third, "Private Topic")
+    for a, b in [(owner, other), (other, third)]:
+        add_friend(a, b)
+        add_friend(b, a)
+    assert not List.objects.visible_to(third).filter(owner=owner).exists()
+    assert not List.objects.visible_to(other).filter(owner=third).exists()  # Still private.
 
 
 def test_private_list_page_is_404_for_others(client: Client, owner: User, other: User) -> None:
@@ -63,31 +96,48 @@ def test_private_list_page_is_404_for_others(client: Client, owner: User, other:
 
 
 def test_public_list_page_is_visible_to_anyone(client: Client, owner: User) -> None:
-    public = make_list(owner, is_public=True)
+    public = make_list(owner, visibility="public")
     assert client.get(f"/lists/{public.pk}/").status_code == 200
 
 
 def test_create_list_page(client: Client, owner: User) -> None:
     client.force_login(owner)
     food = Category.objects.get(name="Food")
-    response = client.post("/lists/new/", {"category": food.pk, "topic": "Tacos"})
+    data = {"category": food.pk, "topic": "Tacos", "visibility": "friends"}
+    response = client.post("/lists/new/", data)
     created = List.objects.get(owner=owner)
     assert response["Location"] == f"/lists/{created.pk}/"
-    assert created.topic.name == "Tacos"
-    assert created.is_public is False
+    assert (created.topic.name, created.visibility) == ("Tacos", "friends")
+
+
+def test_new_lists_start_on_private(client: Client, owner: User) -> None:
+    client.force_login(owner)
+    page = client.get("/lists/").content.decode()
+    assert re.findall(r'value="(\w+)"[^>]*checked', page) == ["private"]
+
+
+@pytest.mark.parametrize("choice", [{}, {"visibility": "everyone"}, {"is_public": "on"}])
+def test_no_list_without_a_valid_choice(
+    client: Client, owner: User, choice: dict[str, str]
+) -> None:
+    client.force_login(owner)
+    food = Category.objects.get(name="Food")
+    client.post("/lists/new/", {"category": food.pk, "topic": "Tacos", **choice})
+    assert not List.objects.exists()
 
 
 def test_create_duplicate_list_shows_error(client: Client, owner: User) -> None:
     make_list(owner, "Tacos")
     client.force_login(owner)
     food = Category.objects.get(name="Food")
-    response = client.post("/lists/new/", {"category": food.pk, "topic": "tacos"})
+    data = {"category": food.pk, "topic": "tacos", "visibility": "private"}
+    response = client.post("/lists/new/", data)
     assert "You already have a list for this topic." in response.content.decode()
 
 
 def test_my_lists_shows_only_mine(client: Client, owner: User, other: User) -> None:
     make_list(owner, "Mine")
-    make_list(other, "Theirs", is_public=True)
+    make_list(other, "Theirs", visibility="public")
     client.force_login(owner)
     page = client.get("/lists/").content.decode()
     assert "Mine" in page

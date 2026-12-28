@@ -32,7 +32,7 @@ def other() -> User:
 
 def make_list(owner: User) -> List:
     books = Category.objects.get(name="Books")
-    return create_list(owner=owner, category=books, topic_name="Sci-Fi", is_public=True)
+    return create_list(owner=owner, category=books, topic_name="Sci-Fi", visibility="public")
 
 
 @pytest.mark.parametrize("path", ["/me/", "/me/password/", "/me/delete/"])

@@ -5,7 +5,7 @@
   <p class="muted">@{{ person.username }}{% if friendship.accepted_at %} · your friend{% endif %}</p>
 
   {% if person == user %}
-    <p class="muted">This is your profile. Other people only see your public lists.</p>
+    <p class="muted">This is your profile. Other people only see the lists you share with them.</p>
   {% elif user.is_authenticated %}
     {% if not friendship %}
       {% include "friends/buttons.html" with yes="Add friend" %}

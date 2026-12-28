@@ -46,7 +46,7 @@ def new_list(request: AuthenticatedRequest) -> HttpResponse:
                     owner=request.user,
                     category=category,
                     topic_name=query,
-                    is_public=form.cleaned_data["is_public"],
+                    visibility=form.cleaned_data["visibility"],
                     suggested=suggestions,
                     picked=picked,
                 )

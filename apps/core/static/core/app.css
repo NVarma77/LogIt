@@ -239,30 +239,34 @@ input[type="checkbox"] {
   font-weight: 600;
 }
 
-/* Rating stars and category pills are plain radio buttons with a new look. The real inputs are
+/* Rating stars and the pills are plain radio buttons with a new look. The real inputs are
    still there, just see-through, so keyboards and screen readers work and no JavaScript is needed. */
 
 #id_rating,
-#id_category {
+#id_category,
+#id_visibility {
   display: flex;
   flex-wrap: wrap;
 }
 
 #id_rating label,
-#id_category label {
+#id_category label,
+#id_visibility label {
   display: block;
   position: relative;
   cursor: pointer;
 }
 
 #id_rating input,
-#id_category input {
+#id_category input,
+#id_visibility input {
   position: absolute;
   opacity: 0;
 }
 
 #id_rating label:has(:focus-visible),
-#id_category label:has(:focus-visible) {
+#id_category label:has(:focus-visible),
+#id_visibility label:has(:focus-visible) {
   outline: 3px solid var(--accent);
 }
 
@@ -286,18 +290,21 @@ input[type="checkbox"] {
   color: var(--accent);
 }
 
-#id_category {
+#id_category,
+#id_visibility {
   gap: 0.5rem;
   margin-top: 0.4rem;
 }
 
-#id_category label {
+#id_category label,
+#id_visibility label {
   padding: 0.5rem 1.1rem;
   border: 1px solid var(--field-line);
   border-radius: 999px;
 }
 
-#id_category label:has(:checked) {
+#id_category label:has(:checked),
+#id_visibility label:has(:checked) {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--page);
@@ -492,6 +499,7 @@ input[type="checkbox"] {
   .queue a,
   .lists .card,
   #id_category label,
+  #id_visibility label,
   #id_rating label::before {
     transition:
       scale 0.1s,
@@ -501,7 +509,8 @@ input[type="checkbox"] {
   button:active,
   .queue a:active,
   .lists .card:active,
-  #id_category label:active {
+  #id_category label:active,
+  #id_visibility label:active {
     scale: 0.95;
   }
 

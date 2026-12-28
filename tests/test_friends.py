@@ -35,9 +35,9 @@ def ben() -> User:
     return sign_up("Ben")
 
 
-def make_list(owner: User, topic: str, is_public: bool) -> List:
+def make_list(owner: User, topic: str, visibility: str) -> List:
     books = Category.objects.get(name="Books")
-    return create_list(owner=owner, category=books, topic_name=topic, is_public=is_public)
+    return create_list(owner=owner, category=books, topic_name=topic, visibility=visibility)
 
 
 def get(client: Client, url: str) -> str:
@@ -57,15 +57,19 @@ def press(client: Client, url: str, button: str) -> str:
 
 
 @pytest.mark.parametrize("viewer", ["signed out", "stranger", "friend"])
-def test_profile_shows_only_public_lists(client: Client, ana: User, ben: User, viewer: str) -> None:
-    make_list(ben, "Sci-Fi", is_public=True)
-    make_list(ben, "Diaries", is_public=False)
-    make_list(ana, "Poetry", is_public=True)  # Not Ben's.
+def test_profile_shows_the_lists_you_can_open(
+    client: Client, ana: User, ben: User, viewer: str
+) -> None:
+    make_list(ben, "Sci-Fi", visibility="public")
+    make_list(ben, "Thrillers", visibility="friends")
+    make_list(ben, "Diaries", visibility="private")
+    make_list(ana, "Poetry", visibility="public")  # Not Ben's.
     if viewer == "friend":
         add_friend(ben, ana)
         add_friend(ana, ben)
     page = get(Client() if viewer == "signed out" else client, "/@Ben/")
     assert "Sci-Fi" in page
+    assert ("Thrillers" in page) == (viewer == "friend")
     assert "Diaries" not in page
     assert "Poetry" not in page
     assert "ben@example.com" not in page
@@ -74,10 +78,10 @@ def test_profile_shows_only_public_lists(client: Client, ana: User, ben: User, v
 def test_your_own_profile_shows_everything_and_says_who_sees_what(
     client: Client, ana: User
 ) -> None:
-    make_list(ana, "Diaries", is_public=False)
+    make_list(ana, "Diaries", visibility="private")
     page = get(client, "/@Ana/")
     assert "Diaries" in page
-    assert "Other people only see your public lists." in page
+    assert "This is your profile." in page
     assert "Add friend" not in page
 
 
@@ -91,7 +95,7 @@ def test_unknown_profile_is_404(client: Client, url: str) -> None:
 
 
 def test_list_page_links_to_its_owners_profile(client: Client, ben: User) -> None:
-    page = get(client, f"/lists/{make_list(ben, 'Sci-Fi', is_public=True).pk}/")
+    page = get(client, f"/lists/{make_list(ben, 'Sci-Fi', visibility='public').pk}/")
     assert 'href="/@Ben/"' in page
 
 

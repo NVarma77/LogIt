@@ -37,7 +37,7 @@ def seed_topics(topics: dict[str, list[str]], owner: User) -> None:
         category = Category.objects.get(name=category_name)
         for name in names:
             topic = Topic.objects.create(name=name, category=category, created_by=owner)
-            List.objects.create(owner=owner, topic=topic, is_public=True)
+            List.objects.create(owner=owner, topic=topic, visibility=List.Visibility.PUBLIC)
 
 
 def run_cases(cases: list[dict[str, Any]]) -> list[Result]:

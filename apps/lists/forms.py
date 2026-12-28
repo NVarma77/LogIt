@@ -9,7 +9,12 @@ class NewListForm(forms.Form):
         queryset=Category.objects.order_by("name"), widget=forms.RadioSelect
     )
     topic = forms.CharField(max_length=100)
-    is_public = forms.BooleanField(required=False, label="Public")
+    visibility = forms.ChoiceField(
+        choices=List.Visibility.choices,
+        initial=List.Visibility.PRIVATE,
+        label="Who can see it?",
+        widget=forms.RadioSelect,
+    )
 
 
 class EntryForm(forms.ModelForm):  # type: ignore[type-arg]
@@ -43,9 +48,10 @@ class ToTryForm(forms.Form):
 class ListSettingsForm(forms.ModelForm):  # type: ignore[type-arg]
     # Typed as text; services.save_list finds or creates the shared topic.
     topic = forms.CharField(max_length=100)
-    field_order = ["topic", "is_public"]
+    field_order = ["topic", "visibility"]
 
     class Meta:
         model = List
-        fields = ["is_public"]
-        labels = {"is_public": "Public"}
+        fields = ["visibility"]
+        labels = {"visibility": "Who can see it?"}
+        widgets = {"visibility": forms.RadioSelect}

@@ -5,9 +5,8 @@ the concepts it touched. The product plan is the [main README](../README.md); fu
 in [decisions/](decisions/); the step-by-step record (including mistakes) is [ai-log.md](ai-log.md).
 
 Status (2026-12-28): Phase 1 done and [live](https://logit-jmv1.onrender.com/). The dark UI, the to-try
-queue, the account page, fixing names, and profiles and friends are built. Next are the last two basics:
-lists that only friends can see, and password resets. Phase 2 has its eval and trigram baseline, and waits
-until those are done.
+queue, the account page, fixing names, friends, and friends-only lists are built. Next is the last of the
+basics: password resets. Phase 2 has its eval and trigram baseline, and waits until that's done.
 
 ## Slices at a glance
 
@@ -25,8 +24,9 @@ until those are done.
 | 9 | 2026-12-26 | Account page: details, password, delete account | [011](decisions/011-account-page.md) |
 | 10 | 2026-12-26 | Fix the name of an entry or a list; the date box uses your own date | [012](decisions/012-fixing-names.md), [013](decisions/013-date-box-javascript.md) |
 | 11 | 2026-12-28 | Profiles, finding people, friend requests | [014](decisions/014-friends.md) |
+| 12 | 2026-12-28 | Lists only friends can see | [015](decisions/015-friends-only-lists.md) |
 
-Tests: 152, all passing. CI runs ruff, ruff format, mypy (strict), `makemigrations --check`, pytest.
+Tests: 160, all passing. CI runs ruff, ruff format, mypy (strict), `makemigrations --check`, pytest.
 
 ## Slice 0: foundations
 - **Stack:** Django monolith, server-rendered templates, Postgres 18 from day one (search runs on
@@ -133,6 +133,14 @@ Tests: 152, all passing. CI runs ruff, ruff format, mypy (strict), `makemigratio
 - Two people pressing at the same moment can't break it: the database allows one row per pair.
 - Friends don't see anything extra yet. That's the next slice.
 
+## Slice 12: friends-only lists
+- "Who can see it?" replaces the Public checkbox: private, friends only, or public. New lists start on
+  private.
+- Only `visible_to` had to learn the new rule. The list page and profiles already asked it.
+- It's worked out on every visit, so unfriending someone closes your friends-only lists right away.
+- Topics on friends-only lists are never suggested to anyone.
+- One migration copies the old setting into the new column, and works backwards too.
+
 ## Concepts to be able to explain
 - Why a custom User model has to come before the first migration.
 - App rules vs database constraints, and why both (friendly errors vs guarantees).
@@ -162,6 +170,9 @@ Tests: 152, all passing. CI runs ruff, ruff format, mypy (strict), `makemigratio
 - Race conditions: "look, then save" breaks when the answer changes in between, and a database rule
   settles it.
 - One row per pair vs two rows, and friends (both agree) vs follows (one-way).
+- One column with three choices vs two yes/no columns that can contradict each other.
+- Replacing a column on a live site: for a moment the old code meets the new table. One deploy with a short
+  hiccup, or two deploys without one.
 - Twelve-factor config, structured logging, request IDs, log injection.
 - Multi-stage Docker builds, deploy-after-CI, free-plan tradeoffs (sleeping services, limits).
 
@@ -186,7 +197,6 @@ Tests: 152, all passing. CI runs ruff, ruff format, mypy (strict), `makemigratio
 - A test that calls an address directly won't notice a button that goes to the wrong one.
 
 ## Next
-- Finish the basics first: lists that only friends can see, then password resets (see the
-  [roadmap](../README.md#roadmap)).
+- Finish the basics first: password resets are the last one (see the [roadmap](../README.md#roadmap)).
 - Later: Phase 2, pgvector plus an embedding model, scored by the same eval (needs a go-ahead first).
 - Later: a groups feature with per-group roles (that's where RBAC belongs).

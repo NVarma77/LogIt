@@ -15,12 +15,12 @@ def create_list(
     owner: User,
     category: Category,
     topic_name: str,
-    is_public: bool,
+    visibility: str,
     suggested: list[Topic] | None = None,
     picked: Topic | None = None,
 ) -> List:
     return save_list(
-        List(owner=owner, is_public=is_public),
+        List(owner=owner, visibility=visibility),
         category=category,
         topic_name=topic_name,
         suggested=suggested or [],

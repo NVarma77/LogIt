@@ -30,13 +30,13 @@ def other() -> User:
 
 
 def make_list(
-    user: User, topic: str = "Sci-Fi", is_public: bool = False, category: str = "Books"
+    user: User, topic: str = "Sci-Fi", visibility: str = "private", category: str = "Books"
 ) -> List:
     return create_list(
         owner=user,
         category=Category.objects.get(name=category),
         topic_name=topic,
-        is_public=is_public,
+        visibility=visibility,
     )
 
 
@@ -51,7 +51,7 @@ def edit_entry(client: Client, entry: Entry, name: str) -> str:
 
 
 def edit_list(client: Client, the_list: List, topic: str, **extra: str) -> str:
-    data = {"topic": topic, **extra}
+    data = {"topic": topic, "visibility": "private", **extra}
     return client.post(f"/lists/{the_list.pk}/edit/", data, follow=True).content.decode()
 
 
@@ -142,9 +142,9 @@ def test_a_new_topic_moves_only_your_list(client: Client, owner: User, other: Us
 
 
 def test_similar_topics_are_suggested_first(client: Client, owner: User, other: User) -> None:
-    wanted = make_list(other, "Science Fiction", is_public=True).topic
-    make_list(other, "Science Fiction Films", is_public=True, category="Movies")
-    mine = make_list(owner, "Sciense Fiction", is_public=True)
+    wanted = make_list(other, "Science Fiction", visibility="public").topic
+    make_list(other, "Science Fiction Films", visibility="public", category="Movies")
+    mine = make_list(owner, "Sciense Fiction", visibility="public")
 
     page = edit_list(client, mine, "Science Fictoin")
     assert "Science Fiction (Books)</button>" in page
@@ -161,7 +161,7 @@ def test_similar_topics_are_suggested_first(client: Client, owner: User, other: 
 def test_cannot_pick_a_topic_that_was_not_suggested(
     client: Client, owner: User, other: User
 ) -> None:
-    make_list(other, "Science Fiction", is_public=True)
+    make_list(other, "Science Fiction", visibility="public")
     private = make_list(other, "Secret").topic
     mine = make_list(owner)
     edit_list(client, mine, "Science Fictoin", choice=str(private.pk))  # Tampered button value.
@@ -191,9 +191,9 @@ def test_topic_capitals(client: Client, owner: User, other: User) -> None:
 
 def test_only_a_changed_topic_is_logged_as_a_decision(client: Client, owner: User) -> None:
     mine = make_list(owner, "sci-fi")
-    edit_list(client, mine, "sci-fi", is_public="on")
+    edit_list(client, mine, "sci-fi", visibility="public")
     mine.refresh_from_db()
-    assert mine.is_public
+    assert mine.visibility == "public"
     edit_list(client, mine, "Sci-Fi")
     assert TopicSearch.objects.count() == 1  # Only the one from creating the list.
     edit_list(client, mine, "Fantasy")
@@ -205,7 +205,7 @@ def test_only_a_changed_topic_is_logged_as_a_decision(client: Client, owner: Use
 
 def test_new_entries_start_on_the_visitors_own_date(client: Client, owner: User) -> None:
     script = "core/today.js"
-    the_list = make_list(owner, is_public=True)
+    the_list = make_list(owner, visibility="public")
     entry = log(the_list, "Dune")
     new = f"/lists/{the_list.pk}/entries/new/"
     assert finders.find(script)

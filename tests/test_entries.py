@@ -1,4 +1,5 @@
 import datetime
+import re
 
 import pytest
 from django.db import IntegrityError
@@ -24,10 +25,10 @@ def other() -> User:
     return register_user(username="Other", email="other@example.com", password="correct-horse-1")
 
 
-def make_list(owner: User, is_public: bool = False) -> List:
+def make_list(owner: User, visibility: str = "private") -> List:
     # Books, not Movies: Movies is the first category, so using it could hide category bugs.
     books = Category.objects.get(name="Books")
-    return create_list(owner=owner, category=books, topic_name="Sci-Fi", is_public=is_public)
+    return create_list(owner=owner, category=books, topic_name="Sci-Fi", visibility=visibility)
 
 
 def make_entry(the_list: List, item: str = "Dune", rating: int = 5) -> Entry:
@@ -78,10 +79,11 @@ def test_every_change_says_what_happened(client: Client, owner: User) -> None:
         return client.post(url, data, follow=True).content.decode()
 
     books = str(Category.objects.get(name="Books").pk)
-    assert "Sci-Fi is ready." in post("/lists/new/", category=books, topic="Sci-Fi")
+    sci_fi = {"topic": "Sci-Fi", "visibility": "private"}
+    assert "Sci-Fi is ready." in post("/lists/new/", category=books, **sci_fi)
     the_list = List.objects.get()
     entry = make_entry(the_list)
-    assert "Saved." in post(f"/lists/{the_list.pk}/edit/", topic="Sci-Fi")
+    assert "Saved." in post(f"/lists/{the_list.pk}/edit/", **sci_fi)
     edited = {"item": "Dune", "rating": "4", "date": "2026-11-01"}
     assert "Saved." in post(f"/entries/{entry.pk}/edit/", **edited)
     assert "Deleted Dune." in post(f"/entries/{entry.pk}/delete/")
@@ -136,7 +138,7 @@ def test_edit_and_delete_entry(client: Client, owner: User) -> None:
 
 
 def test_others_cannot_add_edit_or_delete(client: Client, owner: User, other: User) -> None:
-    the_list = make_list(owner, is_public=True)
+    the_list = make_list(owner, visibility="public")
     entry = make_entry(the_list)
     client.force_login(other)
     assert client.post(f"/lists/{the_list.pk}/entries/new/", entry_data()).status_code == 404
@@ -149,7 +151,7 @@ def test_others_cannot_add_edit_or_delete(client: Client, owner: User, other: Us
 def test_public_list_shows_entries_without_edit_links(
     client: Client, owner: User, other: User
 ) -> None:
-    the_list = make_list(owner, is_public=True)
+    the_list = make_list(owner, visibility="public")
     add_entry(
         the_list=the_list,
         item_name="Dune",
@@ -172,7 +174,7 @@ def test_owner_can_log_from_the_list_page(client: Client, owner: User) -> None:
 
 
 def test_top_3_is_by_rating_and_newer_wins_a_tie(client: Client, owner: User) -> None:
-    the_list = make_list(owner, is_public=True)
+    the_list = make_list(owner, visibility="public")
     for day, (item, rating) in enumerate(
         [("Old four", 4), ("Five", 5), ("New four", 4), ("Three", 3)], start=1
     ):
@@ -184,14 +186,14 @@ def test_top_3_is_by_rating_and_newer_wins_a_tie(client: Client, owner: User) ->
 
 
 def test_no_top_3_until_there_are_three_entries(client: Client, owner: User) -> None:
-    the_list = make_list(owner, is_public=True)
+    the_list = make_list(owner, visibility="public")
     make_entry(the_list, "Dune")
     make_entry(the_list, "Emma")
     assert "Top 3" not in client.get(f"/lists/{the_list.pk}/").content.decode()
 
 
 def test_list_page_shows_count_and_average(client: Client, owner: User) -> None:
-    the_list = make_list(owner, is_public=True)
+    the_list = make_list(owner, visibility="public")
     for item, rating in [("Dune", 5), ("Emma", 4), ("Ulysses", 4)]:
         make_entry(the_list, item, rating)
     page = client.get(f"/lists/{the_list.pk}/").content.decode()
@@ -211,16 +213,18 @@ def test_private_list_entries_are_hidden(client: Client, owner: User, other: Use
     assert client.get(f"/lists/{the_list.pk}/").status_code == 404
 
 
-def test_owner_can_make_list_public_and_back(client: Client, owner: User) -> None:
+def test_owner_can_change_who_sees_a_list(client: Client, owner: User) -> None:
     the_list = make_list(owner)
+    url = f"/lists/{the_list.pk}/edit/"
     client.force_login(owner)
-    response = client.post(f"/lists/{the_list.pk}/edit/", {"topic": "Sci-Fi", "is_public": "on"})
-    assert response["Location"] == f"/lists/{the_list.pk}/"
-    the_list.refresh_from_db()
-    assert the_list.is_public
-    client.post(f"/lists/{the_list.pk}/edit/", {"topic": "Sci-Fi"})  # Unticked = private.
-    the_list.refresh_from_db()
-    assert not the_list.is_public
+    for choice in ["friends", "public", "private"]:
+        response = client.post(url, {"topic": "Sci-Fi", "visibility": choice})
+        assert response["Location"] == f"/lists/{the_list.pk}/"
+        the_list.refresh_from_db()
+        assert the_list.visibility == choice
+        # The page starts on what's saved, so fixing only the name changes nothing else.
+        page = client.get(url).content.decode()
+        assert re.findall(r'value="(\w+)"[^>]*checked', page) == [choice]
 
 
 def test_delete_list_keeps_shared_topic_and_items(client: Client, owner: User) -> None:
@@ -236,9 +240,9 @@ def test_delete_list_keeps_shared_topic_and_items(client: Client, owner: User) -
 
 
 def test_others_cannot_edit_or_delete_list(client: Client, owner: User, other: User) -> None:
-    the_list = make_list(owner, is_public=True)
+    the_list = make_list(owner, visibility="public")
     client.force_login(other)
     assert client.post(f"/lists/{the_list.pk}/edit/", {}).status_code == 404
     assert client.post(f"/lists/{the_list.pk}/delete/").status_code == 404
     the_list.refresh_from_db()
-    assert the_list.is_public
+    assert the_list.visibility == "public"

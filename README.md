@@ -12,8 +12,8 @@ first visit can take up to a minute)
 ## Overview
 
 LogIt lets users keep lists of things they've experienced (movies, books, restaurants,
-games, places, and more), rate and review each item, and share lists publicly or keep
-them private.
+games, places, and more), rate and review each item, and share lists with everyone, with
+friends only, or with nobody.
 
 Lists are organized into fixed categories and user-created topics. When a user searches
 for a topic that doesn't exist, LogIt suggests similar topics other people have already
@@ -26,7 +26,7 @@ created, so the topic space stays clean instead of splitting into duplicates
 - User      An account.
 - Category  Fixed, top-level grouping (e.g., Movies, Books, Food, Places, Games).
 - Topic     User-created, belongs to a category. Stores a usage count and an embedding.
-- List      A user's collection under one topic. Public or private.
+- List      A user's collection under one topic. Private, friends only, or public.
 - Item      The thing being rated (a specific movie, restaurant, book, etc.).
 - Entry     A user's rating, review, and date for an item.
 - To try    An item saved on a list for later, not rated yet. Logging it takes it off.
@@ -48,7 +48,7 @@ features and recommendations much easier later, but require handling duplicate i
        score = similarity + w * log(1 + usage)
 5. If nothing passes the threshold, offer "Create new topic".
 
-Privacy rule: topics that exist only on private lists are never suggested to other users.
+Privacy rule: topics that exist only on private or friends-only lists are never suggested.
 
 Evaluation:
 - Build a test set of 50-100 (search query -> expected topic) pairs covering synonyms,
@@ -79,7 +79,7 @@ Done when: you can log real things for a week without friction.
 - [ ] Reset a forgotten password by email
 - [x] Fix a name: an entry's item or a list's topic
 - [x] Friends: profiles, find people, add and remove friends
-- [ ] Lists that only friends can see
+- [x] Lists that only friends can see
 Done when: a friend can sign up, find you, and use it without your help.
 Phases 2 to 4 wait until then.
 

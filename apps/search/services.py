@@ -12,11 +12,14 @@ SIMILARITY_THRESHOLD = 0.3
 def suggest_topics(query: str, category: Category, limit: int = 5) -> list[Topic]:
     """Topics with names similar to the query: the chosen category first, then the others.
 
-    Only topics with at least one public list, so private topics are never revealed.
+    Only topics with at least one public list. Topics that are only on private or friends-only lists
+    are never revealed.
     """
     query = " ".join(query.split())
     return list(
-        Topic.objects.filter(Exists(List.objects.filter(topic=OuterRef("pk"), is_public=True)))
+        Topic.objects.filter(
+            Exists(List.objects.filter(topic=OuterRef("pk"), visibility=List.Visibility.PUBLIC))
+        )
         .annotate(
             similarity=TrigramSimilarity("name", query),
             same_category=ExpressionWrapper(Q(category=category), output_field=BooleanField()),

@@ -6,14 +6,17 @@ from django.db import models
 
 from apps.accounts.models import User
 from apps.catalog.models import Item, Topic
+from apps.friends.services import friends_of
 
 
 class ListQuerySet(models.QuerySet["List"]):
     def visible_to(self, user: User | AnonymousUser) -> "ListQuerySet":
-        """The one place list visibility is decided: public lists, plus your own."""
+        """The one place that decides who can see a list."""
+        visible = models.Q(visibility=List.Visibility.PUBLIC)
         if user.is_authenticated:
-            return self.filter(models.Q(is_public=True) | models.Q(owner=user))
-        return self.filter(is_public=True)
+            visible |= models.Q(owner=user)
+            visible |= models.Q(visibility=List.Visibility.FRIENDS, owner__in=friends_of(user))
+        return self.filter(visible)
 
     def for_cards(self) -> "ListQuerySet":
         """What list_card.html shows, newest first."""
@@ -27,9 +30,16 @@ class ListQuerySet(models.QuerySet["List"]):
 class List(models.Model):
     """A user's collection under one topic."""
 
+    class Visibility(models.TextChoices):
+        PRIVATE = "private"
+        FRIENDS = "friends", "Friends only"
+        PUBLIC = "public"
+
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     topic = models.ForeignKey(Topic, on_delete=models.PROTECT)
-    is_public = models.BooleanField(default=False)
+    visibility = models.CharField(
+        max_length=7, choices=Visibility.choices, default=Visibility.PRIVATE
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     objects = ListQuerySet.as_manager()

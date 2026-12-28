@@ -28,7 +28,7 @@ def category(name: str) -> Category:
 
 def public_topic(owner: User, name: str, in_category: str = "Food") -> Topic:
     return create_list(
-        owner=owner, category=category(in_category), topic_name=name, is_public=True
+        owner=owner, category=category(in_category), topic_name=name, visibility="public"
     ).topic
 
 
@@ -42,9 +42,11 @@ def test_nothing_similar_means_no_suggestions(alice: User) -> None:
     assert suggest_topics("ramen", category("Food")) == []
 
 
-def test_private_only_topics_are_never_suggested(alice: User) -> None:
-    create_list(owner=alice, category=category("Food"), topic_name="Coffee Shops", is_public=False)
-    assert suggest_topics("cofee shop", category("Food")) == []
+@pytest.mark.parametrize("visibility", ["private", "friends"])
+def test_only_public_topics_are_suggested(alice: User, visibility: str) -> None:
+    food = category("Food")
+    create_list(owner=alice, category=food, topic_name="Coffee Shops", visibility=visibility)
+    assert suggest_topics("cofee shop", food) == []
 
 
 def test_chosen_category_ranks_first(alice: User) -> None:
@@ -57,7 +59,8 @@ def test_chosen_category_ranks_first(alice: User) -> None:
 
 
 def new_list(client: Client, topic: str, **extra: str) -> str:
-    data = {"category": str(category("Food").pk), "topic": topic, **extra}
+    food = str(category("Food").pk)
+    data = {"category": food, "topic": topic, "visibility": "private", **extra}
     return client.post("/lists/new/", data).content.decode()
 
 
@@ -115,7 +118,7 @@ def test_exact_match_reuses_without_asking(client: Client, alice: User, bob: Use
 def test_cannot_pick_a_topic_that_was_not_suggested(client: Client, alice: User, bob: User) -> None:
     public_topic(alice, "Coffee Shops")
     hidden = create_list(
-        owner=alice, category=category("Food"), topic_name="Secret Cafe", is_public=False
+        owner=alice, category=category("Food"), topic_name="Secret Cafe", visibility="private"
     ).topic
     client.force_login(bob)
     new_list(client, "cofee shop", choice=str(hidden.pk))  # Tampered button value.

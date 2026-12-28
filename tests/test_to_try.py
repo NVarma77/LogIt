@@ -23,9 +23,9 @@ def other() -> User:
     return register_user(username="Other", email="other@example.com", password="correct-horse-1")
 
 
-def make_list(owner: User, is_public: bool = False) -> List:
+def make_list(owner: User, visibility: str = "private") -> List:
     books = Category.objects.get(name="Books")
-    return create_list(owner=owner, category=books, topic_name="Sci-Fi", is_public=is_public)
+    return create_list(owner=owner, category=books, topic_name="Sci-Fi", visibility=visibility)
 
 
 def log(the_list: List, item: str, rating: int = 5) -> Entry:
@@ -128,7 +128,7 @@ def test_remove(client: Client, owner: User) -> None:
 
 
 def test_others_cannot_add_or_remove(client: Client, owner: User, other: User) -> None:
-    the_list = make_list(owner, is_public=True)
+    the_list = make_list(owner, visibility="public")
     to_try = add_to_try(the_list=the_list, item_name="Dune")
     client.force_login(other)
     url = f"/lists/{the_list.pk}/to-try/new/"
@@ -138,7 +138,7 @@ def test_others_cannot_add_or_remove(client: Client, owner: User, other: User) -
 
 
 def test_visitors_see_a_public_queue_but_no_buttons(client: Client, owner: User) -> None:
-    the_list = make_list(owner, is_public=True)
+    the_list = make_list(owner, visibility="public")
     assert "To try" not in client.get(f"/lists/{the_list.pk}/").content.decode()  # Empty: hidden.
     add_to_try(the_list=the_list, item_name="Dune")
     page = client.get(f"/lists/{the_list.pk}/").content.decode()
