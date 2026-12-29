@@ -5,7 +5,7 @@ the concepts it touched. The product plan is the [main README](../README.md); fu
 in [decisions/](decisions/); the step-by-step record (including mistakes) is [ai-log.md](ai-log.md).
 
 Status (2026-12-28): Phase 1 done and [live](https://logit-jmv1.onrender.com/). The to-try queue, the account
-page, fixing names, friends, friends-only lists, and a new look are built. The last of the basics, password
+page, fixing names, friends, friends-only lists, a new look, and a landing page are built. The last of the basics, password
 resets, is on hold for now. Phase 2 has its eval and trigram baseline, and waits until the basics are done.
 
 ## Slices at a glance
@@ -26,6 +26,7 @@ resets, is on hold for now. Phase 2 has its eval and trigram baseline, and waits
 | 11 | 2026-12-28 | Profiles, finding people, friend requests | [014](decisions/014-friends.md) |
 | 12 | 2026-12-28 | Lists only friends can see | [015](decisions/015-friends-only-lists.md) |
 | 13 | 2026-12-28 | A new look: a color, drawing, and cover per category | [016](decisions/016-category-covers.md) |
+| 14 | 2026-12-28 | A landing page for visitors | |
 
 Tests: 168, all passing. CI runs ruff, ruff format, mypy (strict), `makemigrations --check`, pytest.
 
@@ -152,6 +153,12 @@ Tests: 168, all passing. CI runs ruff, ruff format, mypy (strict), `makemigratio
 - A new top-3 entry still rises onto the podium, without the bounce. Nothing shakes or moves under the pointer.
 - "Add friend" sits next to the owner's name on their lists. "Log out" moved to the account page.
 - New: a spinner on the button you pressed, a "Nothing here" page, a tab icon, and a picture for shared links.
+
+## Slice 14: landing page
+- The site root shows visitors what LogIt is. Signed-in people still go straight to their lists.
+- The example lists are made up, but use the same covers, podium, and diary as real ones, so the page changes
+  along with the app.
+- No new tables, no JavaScript, and nothing read from the database for signed-out visitors.
 
 ## Concepts to be able to explain
 - Why a custom User model has to come before the first migration.

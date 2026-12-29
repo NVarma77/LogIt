@@ -217,10 +217,13 @@ def test_list_pages_require_login(client: Client, url: str) -> None:
     assert client.get(url)["Location"] == f"/login/?next={url}"
 
 
-def test_site_root_redirects_signed_out_visitor_to_login(client: Client) -> None:
-    response = client.get("/", follow=True)
-    assert response.redirect_chain[-1][0].startswith("/login/")
+def test_site_root_shows_visitors_the_landing_page(client: Client) -> None:
+    response = client.get("/")
     assert response.status_code == 200
+    page = response.content.decode()
+    assert "Start your first list" in page
+    assert 'href="/signup/"' in page
+    assert 'href="/login/"' in page
 
 
 def test_site_root_redirects_signed_in_user_to_their_lists(client: Client, owner: User) -> None:

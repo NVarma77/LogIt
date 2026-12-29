@@ -2,6 +2,31 @@
 
 What Claude did, what Neel reviewed or rewrote, and what Claude got wrong. Newest first.
 
+## 2026-12-28 — Slice 14: landing page
+
+**Neel decided**
+- Asked for a landing page. What's on it was left to Claude.
+
+**Claude did, and why**
+- The site root shows visitors what LogIt is, instead of sending them to the login page. Signed-in people still
+  go straight to their lists.
+- Shows example lists made from the app's own covers, podium, and diary, so visitors see the real thing. The
+  page says they're examples. No invented reviews from users, and no numbers.
+- No new tables, no JavaScript, and nothing new to install.
+
+**Verified (real results)**
+- 168 tests passed (one replaced: the root no longer sends visitors to login); ruff, ruff format, mypy,
+  `makemigrations --check` clean (in Docker).
+- In Chrome at 320, 375, 768, and 1280 px: doesn't scroll sideways, and every button is at least 44px tall.
+  Afterwards the drawings got smaller on phones and one sentence changed; looked again at 375 and 1280 only.
+- **Not checked:** a real phone, Firefox, Safari, the production image.
+
+**Claude got wrong**
+- On phones the drawings ran into the names on the covers. Made them smaller there.
+
+**Not reviewed yet**
+- Neel hasn't tried it or read the code.
+
 ## 2026-12-28 — Slice 13: a new look
 
 **Neel decided**
@@ -41,6 +66,9 @@ What Claude did, what Neel reviewed or rewrote, and what Claude got wrong. Newes
   cover grew or shrank into place in 8 of 8.
 - On a slowed-down connection, pressing Save twice sends it once.
 - Contrast calculated for all five colors: nothing below the guidelines.
+- The real deploy: GitHub's checks passed, and ten minutes after the push the new version was live, with every
+  file on its public pages loading. The script watching the switch couldn't connect (Python on this Mac didn't
+  find its certificates), so whether there was a hiccup is unknown.
 - **Not checked:** a real phone, Firefox.
 
 **Claude got wrong**

@@ -473,6 +473,104 @@ textarea {
   text-wrap: balance;
 }
 
+/* Landing page: made-up lists, built from the same covers, podium and diary as real ones. */
+
+.hero {
+  display: grid;
+  gap: 1.5rem;
+  padding-block: 1.5rem;
+}
+
+.hero h1 {
+  max-width: 44rem;
+  text-wrap: balance;
+}
+
+.hero p {
+  max-width: 34rem;
+  font-size: 1.25rem;
+}
+
+/* Five covers fill six places, because the first one is twice as wide. */
+.examples {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.examples .cover {
+  padding: 1rem;
+}
+
+.examples .icon {
+  width: 6rem; /* Leaves room for a name on two lines. */
+  height: 6rem;
+}
+
+.examples .cover:first-child {
+  grid-column: span 2;
+}
+
+.examples strong {
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+@media (min-width: 40rem) {
+  .examples {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .examples .cover {
+    padding: 1.5rem;
+  }
+
+  .examples .icon {
+    width: 8rem;
+    height: 8rem;
+  }
+
+  .examples strong {
+    font-size: 1.5rem;
+  }
+}
+
+.example {
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+
+.example .diary li:last-child {
+  padding-bottom: 0;
+  border: 0;
+}
+
+.who {
+  margin: 0;
+}
+
+.who div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--highest);
+}
+
+.who dt {
+  flex: 0 0 8rem;
+  font-weight: 600;
+}
+
+.who dd {
+  flex: 1 1 14rem; /* Beside the name or, on a phone, below it. */
+  margin: 0;
+  color: var(--muted);
+}
+
 /* My lists */
 
 .lists {

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load ratings %}
+{% block title %}Rate and remember everything{% endblock %}
+{% block content %}
+  {# The lists on this page are made up, but built from the same parts as real ones. #}
+  <div class="hero">
+    <h1>Rate and remember everything you read, eat, play, watch, and visit.</h1>
+    <p>Keep a list for anything you're into. Give each thing a star rating, and a few words if you have them.</p>
+    <div class="choices">
+      <a class="button" href="{% url 'signup' %}">Start your first list</a>
+      <a class="button quiet" href="{% url 'login' %}">Log in</a>
+    </div>
+  </div>
+
+  <ul class="examples" aria-label="Example lists">
+    <li class="cover" data-category="Food">{% include "lists/icon.html" with category="Food" %}<strong>Ramen spots</strong></li>
+    <li class="cover" data-category="Books">{% include "lists/icon.html" with category="Books" %}<strong>Sci-fi novels</strong></li>
+    <li class="cover" data-category="Games">{% include "lists/icon.html" with category="Games" %}<strong>Co-op games</strong></li>
+    <li class="cover" data-category="Movies">{% include "lists/icon.html" with category="Movies" %}<strong>Heist movies</strong></li>
+    <li class="cover" data-category="Places">{% include "lists/icon.html" with category="Places" %}<strong>City parks</strong></li>
+  </ul>
+
+  <h2>Your favorites rise to the top</h2>
+  <p>Log three things and the list gets a podium. Here's how one for heist movies could look.</p>
+  <div class="example" data-category="Movies">
+    <ol class="podium">
+      <li><div><strong>Heat</strong> {{ 5|stars }}</div><b>1</b></li>
+      <li><div><strong>Inside Man</strong> {{ 4|stars }}</div><b>2</b></li>
+      <li><div><strong>Ocean's Eleven</strong> {{ 4|stars }}</div><b>3</b></li>
+    </ol>
+    <ol class="diary">
+      <li>
+        <time datetime="2026-12-12">Dec 2026 <b>12</b></time>
+        <div><strong>Heat</strong> {{ 5|stars }}<p>Worth it for the diner scene alone.</p></div>
+      </li>
+      <li>
+        <time datetime="2026-11-28">Nov 2026 <b>28</b></time>
+        <div><strong>Inside Man</strong> {{ 4|stars }}<p>Didn't see the ending coming.</p></div>
+      </li>
+    </ol>
+  </div>
+
+  <h2>Remember what to try next</h2>
+  <p>Someone recommends a place or a book? Save it on the list it belongs to, and rate it once you've been there or read it.</p>
+
+  <h2>You decide who sees each list</h2>
+  <dl class="who">
+    <div><dt>Private</dt><dd>Only you. Every new list starts here.</dd></div>
+    <div><dt>Friends only</dt><dd>You and the friends you've added. They have to say yes first.</dd></div>
+    <div><dt>Public</dt><dd>Anyone with the link, and everyone who visits your profile.</dd></div>
+  </dl>
+
+  <h2>What's the last thing you loved?</h2>
+  <p><a class="button" href="{% url 'signup' %}">Sign up and log it</a></p>
+{% endblock %}
