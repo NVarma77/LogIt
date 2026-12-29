@@ -1,6 +1,6 @@
 # 016: One color and one drawing per category
 
-Status: Accepted (2026-12-28). Replaces the look from [009](009-dark-ui.md), not its approach.
+Status: Accepted (2026-12-28). [017](017-real-pictures.md) replaced the look on 2026-12-29. Replaces the look from [009](009-dark-ui.md), not its approach.
 
 ## Context
 Neel found the app boring, and it was: every page was the same near-black with coral buttons, My lists was a

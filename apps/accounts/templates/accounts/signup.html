@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Sign up{% endblock %}
 {% block content %}
-  {% include "accounts/welcome.html" %}
   <h1>Sign up</h1>
+  <p>Every list you make is private until you decide to share it.</p>
   <form class="card" method="post">
     {% csrf_token %}
     {{ form.as_div }}

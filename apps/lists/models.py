@@ -23,6 +23,14 @@ class ListQuerySet(models.QuerySet["List"]):
         return (
             self.select_related("topic__category")
             .annotate(entry_count=models.Count("entry"))
+            .prefetch_related(
+                models.Prefetch(
+                    "entry_set",
+                    # Only the first few of each list: the strip has no room for more.
+                    Entry.objects.select_related("item").order_by("-rating", "-date", "-pk")[:8],
+                    to_attr="best",
+                )
+            )
             .order_by("-created_at")
         )
 
@@ -85,6 +93,11 @@ class Entry(models.Model):
 
     def __str__(self) -> str:
         return f"{self.item} ({self.rating}/5)"
+
+    @property
+    def month(self) -> str:
+        """The diary's headings: "December 2026"."""
+        return f"{self.date:%B %Y}"
 
 
 class ToTry(models.Model):

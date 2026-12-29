@@ -69,6 +69,8 @@ def list_detail(request: HttpRequest, pk: int) -> HttpResponse:
     # sorted() keeps equal ratings in their original order, so the newer entry wins a tie.
     top3 = sorted(entries, key=lambda e: e.rating, reverse=True)[:3]
     average = sum(e.rating for e in entries) / len(entries) if entries else None
+    # How many entries got 1 star, 2 stars, ... 5 stars.
+    spread = [sum(e.rating == stars for e in entries) for stars in range(1, 6)]
     queue = ToTry.objects.filter(list=the_list).select_related("item").order_by("-created_at")
     is_owner = the_list.owner == request.user
     return render(
@@ -79,6 +81,7 @@ def list_detail(request: HttpRequest, pk: int) -> HttpResponse:
             "entries": entries,
             "top3": top3,
             "average": average,
+            "spread": spread,
             "queue": queue,
             # new_entry and new_to_try leave these notes. Taking them out means the new row is
             # only animated once.

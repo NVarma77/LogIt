@@ -6,7 +6,9 @@ import pytest
 from django.contrib.auth.models import AnonymousUser
 from django.contrib.staticfiles import finders
 from django.core.exceptions import ValidationError
+from django.db import connection
 from django.test import Client
+from django.test.utils import CaptureQueriesContext
 
 from apps.accounts.models import User
 from apps.accounts.services import register_user
@@ -164,12 +166,10 @@ def test_my_lists_starts_with_the_form_and_then_shows_your_lists(
     assert 'name="topic"' in client.get("/lists/new/").content.decode()
 
 
-def test_every_category_has_a_drawing_and_a_color() -> None:
-    found = [finders.find(file) for file in ("core/icons.svg", "core/app.css")]
-    drawings, styles = (Path(str(file)).read_text() for file in found)
+def test_every_category_has_a_color() -> None:
+    styles = Path(str(finders.find("core/app.css"))).read_text()
     for name in Category.objects.values_list("name", flat=True):
-        assert f'<symbol id="{name}"' in drawings
-        assert f'[data-category="{name}"],' in styles  # Pages and covers.
+        assert f'[data-category="{name}"],' in styles  # Pages and cards.
         assert f'form:has([data-category="{name}"] :checked)' in styles  # Picking it in a form.
 
 
@@ -181,17 +181,42 @@ def test_new_list_form_offers_every_category(client: Client, owner: User) -> Non
 
 
 def test_a_lists_card_and_page_match(client: Client, owner: User) -> None:
-    """The category gives both the same color and drawing. The name lets the browser turn one cover
-    into the other."""
+    """The category gives both the same color. The name lets the browser turn one into the other."""
     the_list = make_list(owner)
     client.force_login(owner)
     card = client.get("/lists/").content.decode()
     page = client.get(f"/lists/{the_list.pk}/").content.decode()
-    assert '<a class="cover" data-category="Food"' in card
+    assert '<a class="list" data-category="Food"' in card
     assert '<body data-category="Food">' in page
-    for cover in (card, page):
-        assert "core/icons.svg#Food" in cover
-        assert f'style="view-transition-name: list-{the_list.pk}"' in cover
+    for block in (card, page):
+        assert f'style="view-transition-name: list-{the_list.pk}"' in block
+
+
+def test_a_lists_card_shows_its_best_entries_first(client: Client, owner: User) -> None:
+    the_list = make_list(owner)
+    day = datetime.date(2026, 12, 1)
+    for number in range(1, 11):
+        name, rating = f"Place {number}", 5 if number > 8 else 3
+        add_entry(the_list=the_list, item_name=name, rating=rating, review="", date=day)
+    client.force_login(owner)
+    names = re.findall(r"<b>(Place \d+)</b>", client.get("/lists/").content.decode())
+    assert names[:3] == ["Place 10", "Place 9", "Place 8"]  # Newer first when ratings are equal.
+    assert len(names) == 8  # There's no room for more.
+
+
+def test_my_lists_takes_the_same_number_of_queries_however_many_lists(
+    client: Client, owner: User
+) -> None:
+    client.force_login(owner)
+    counts = []
+    for number in range(1, 4):
+        the_list = make_list(owner, f"Topic {number}")
+        day = datetime.date(2026, 12, 1)
+        add_entry(the_list=the_list, item_name=f"Place {number}", rating=4, review="", date=day)
+        with CaptureQueriesContext(connection) as queries:
+            client.get("/lists/")
+        counts.append(len(queries))
+    assert len(set(counts)) == 1
 
 
 def test_my_lists_shows_only_mine(client: Client, owner: User, other: User) -> None:
@@ -222,6 +247,8 @@ def test_site_root_shows_visitors_the_landing_page(client: Client) -> None:
     assert response.status_code == 200
     page = response.content.decode()
     assert "Start your first list" in page
+    # Nothing made up without saying so: the top 3, the diary, and the list of things to try.
+    assert re.findall(r">(An example|Example)", page) == ["An example", "Example", "Example"]
     assert 'href="/signup/"' in page
     assert 'href="/login/"' in page
 

@@ -4,7 +4,7 @@ A record of everything built in LogIt so far: what each slice did, the decisions
 the concepts it touched. The product plan is the [main README](../README.md); full reasoning is
 in [decisions/](decisions/); the step-by-step record (including mistakes) is [ai-log.md](ai-log.md).
 
-Status (2026-12-28): Phase 1 done and [live](https://logit-jmv1.onrender.com/). The to-try queue, the account
+Status (2026-12-29): Phase 1 done and [live](https://logit-jmv1.onrender.com/). The to-try queue, the account
 page, fixing names, friends, friends-only lists, a new look, and a landing page are built. The last of the basics, password
 resets, is on hold for now. Phase 2 has its eval and trigram baseline, and waits until the basics are done.
 
@@ -27,8 +27,9 @@ resets, is on hold for now. Phase 2 has its eval and trigram baseline, and waits
 | 12 | 2026-12-28 | Lists only friends can see | [015](decisions/015-friends-only-lists.md) |
 | 13 | 2026-12-28 | A new look: a color, drawing, and cover per category | [016](decisions/016-category-covers.md) |
 | 14 | 2026-12-28 | A landing page for visitors | |
+| 15 | 2026-12-29 | Real pictures on the front page, hard type, full-strength color | [017](decisions/017-real-pictures.md) |
 
-Tests: 168, all passing. CI runs ruff, ruff format, mypy (strict), `makemigrations --check`, pytest.
+Tests: 176, all passing. CI runs ruff, ruff format, mypy (strict), `makemigrations --check`, pytest.
 
 ## Slice 0: foundations
 - **Stack:** Django monolith, server-rendered templates, Postgres 18 from day one (search runs on
@@ -159,6 +160,14 @@ Tests: 168, all passing. CI runs ruff, ruff format, mypy (strict), `makemigratio
 - The example lists are made up, but use the same covers, podium, and diary as real ones, so the page changes
   along with the app.
 - No new tables, no JavaScript, and nothing read from the database for signed-out visitors.
+
+## Slice 15: real pictures and hard type
+- A list's page opens with a full-width band of its category's color, with the top 3 standing on it.
+- The front page shows real posters, covers, and photos, all free to use and credited on `/credits/`.
+- Items show a grey tile with their name until pictures can be looked up.
+- The diary is split into months, and bars show how many of each rating a list has.
+- New pages for crashes and expired forms, and a footer.
+- No new tables, and no new JavaScript.
 
 ## Concepts to be able to explain
 - Why a custom User model has to come before the first migration.

@@ -2,6 +2,38 @@
 
 What Claude did, what Neel reviewed or rewrote, and what Claude got wrong. Newest first.
 
+## 2026-12-29 — Slice 15: real pictures and hard type
+
+**Neel decided**
+- The look was too soft and seemed vibe coded. Asked for real pictures and jarring text, like Letterboxd.
+- Saw a working preview with made-up data, and said yes to building it, the font, the 25 pictures, and going live.
+
+**Claude did, and why**
+- Measured 16 real products first. The biggest gap was pictures: all of them had some on the first screen, and
+  LogIt had none. ADR 017.
+- Full-width color bands, one heavy narrow font, plain greys, and a different shape for each kind of thing.
+- 25 pictures on the front page. Read the license on each one's own page, and credited them on `/credits/`.
+- Split the diary into months, and added bars that show how many of each rating a list has.
+- Replaced Django's plain pages for crashes and expired forms.
+- Left out the preview's database columns for item pictures, because nothing fills them yet.
+
+**Verified (real results)**
+- 176 tests passed; ruff, ruff format, mypy, `makemigrations --check` clean (in Docker).
+- In Chrome: every page at 320, 375, 768, 1280, and 1920 px, during the work. None scroll sideways, and every
+  button and text box is at least 44px tall. After the last changes, looked again at four pages at 375 and 1280.
+- Contrast measured on 31 page views: text at least 4.5:1 (3:1 when large), form field borders at least 3:1.
+- The production image: its public pages and both error pages work, and every file on the front page loads.
+- Looked at frames from the podium and page-change animations.
+- **Not checked:** a real phone, Firefox, Safari.
+
+**Claude got wrong**
+- Slice 14 says the landing page says its lists are examples. Only screen readers were told. Now it's visible.
+- The first credits said anyone may use the pictures. That's only certain in the United States.
+- The first credits called a modern reproduction of the Dracula cover a first edition.
+
+**Not reviewed yet**
+- Neel saw the preview, but hasn't read the code.
+
 ## 2026-12-28 — Slice 14: landing page
 
 **Neel decided**

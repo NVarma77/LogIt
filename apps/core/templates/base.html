@@ -9,7 +9,7 @@
   {# What search engines and chat apps show when someone shares a link. #}
   <meta name="description" property="og:description" content="{% block description %}Rate and remember everything you read, eat, play, watch, and visit.{% endblock %}">
   <meta property="og:title" content="{% firstof list.topic person.username 'LogIt' %}">
-  <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'core/share.png' %}">
+  <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'core/share.jpg' %}">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="{% static 'core/favicon.svg' %}">
   <link rel="apple-touch-icon" href="{% static 'core/touch-icon.png' %}">
@@ -19,17 +19,19 @@
 {# Pages about one list say which category it is, and the whole page takes on its color. #}
 <body data-category="{% block category %}{% endblock %}">
   <header>
+    {% with here=request.resolver_match.url_name %}
     <nav>
       <a class="logo" href="{% url 'home' %}">LogIt</a>
       {% if user.is_authenticated %}
-        <a href="{% url 'my_lists' %}">My lists</a>
-        <a href="{% url 'friends' %}">Friends</a>
+        <a href="{% url 'my_lists' %}"{% if here == "my_lists" %} aria-current="page"{% endif %}>My lists</a>
+        <a href="{% url 'friends' %}"{% if here == "friends" %} aria-current="page"{% endif %}>Friends</a>
         <a href="{% url 'me' %}" aria-label="Your account">{% include "friends/avatar.html" with person=user %}</a>
-      {% else %}
+      {% elif request %}{# The page for crashes can't tell who you are, so it doesn't say either way. #}
         <a href="{% url 'login' %}">Log in</a>
         <a href="{% url 'signup' %}">Sign up</a>
       {% endif %}
     </nav>
+    {% endwith %}
   </header>
   <main>
     {% for message in messages %}
@@ -37,5 +39,9 @@
     {% endfor %}
     {% block content %}{% endblock %}
   </main>
+  <footer>
+    <span>LogIt</span>
+    <a href="{% url 'credits' %}">Picture credits</a>
+  </footer>
 </body>
 </html>

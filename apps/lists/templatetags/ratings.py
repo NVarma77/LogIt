@@ -6,9 +6,9 @@ register = template.Library()
 
 @register.filter
 def stars(rating: int) -> str:
-    """4 -> ★★★★☆, which screen readers announce as "4 out of 5"."""
+    """Five stars drawn by app.css, 4 of them lit, which screen readers announce as "4 out of 5"."""
     return format_html(
-        '<span class="stars" role="img" aria-label="{} out of 5">{}</span>',
+        '<span class="stars" role="img" aria-label="{} out of 5" style="--rating: {}"></span>',
         rating,
-        "★" * rating + "☆" * (5 - rating),
+        rating,
     )

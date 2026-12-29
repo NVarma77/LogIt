@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Log in{% endblock %}
 {% block content %}
-  {% include "accounts/welcome.html" %}
   <h1>Log in</h1>
   <form class="card" method="post">
     {% csrf_token %}

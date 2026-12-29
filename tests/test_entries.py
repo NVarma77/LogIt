@@ -8,6 +8,7 @@ from django.test import Client
 from apps.accounts.models import User
 from apps.accounts.services import register_user
 from apps.catalog.models import Category, Item, Topic
+from apps.catalog.templatetags.names import longest_word
 from apps.lists.models import Entry, List
 from apps.lists.services import add_entry, create_list
 from apps.lists.templatetags.ratings import stars
@@ -69,8 +70,8 @@ def test_new_top_3_entry_is_marked_on_the_podium(client: Client, owner: User) ->
     make_entry(the_list, "Ulysses", 4)
     client.force_login(owner)
     page = client.post(f"/lists/{the_list.pk}/entries/new/", entry_data(), follow=True)
-    podium = page.content.decode().split('<ol class="podium">')[1].split("</ol>")[0]
-    assert re.findall(r'<li class="new">\s*<div>\s*<strong>(\w+)', podium) == ["Dune"]
+    podium = page.content.decode().split('<ol class="podium"')[1].split("</ol>")[0]
+    assert re.findall(r'<li class="new">.*?<strong>(\w+)', podium, re.DOTALL) == ["Dune"]
 
 
 def test_every_change_says_what_happened(client: Client, owner: User) -> None:
@@ -198,13 +199,34 @@ def test_list_page_shows_count_and_average(client: Client, owner: User) -> None:
     for item, rating in [("Dune", 5), ("Emma", 4), ("Ulysses", 4)]:
         make_entry(the_list, item, rating)
     page = client.get(f"/lists/{the_list.pk}/").content.decode()
-    assert "<b>3</b> logged" in page
-    assert "<b>4.3</b> average" in page
+    assert "<b>4.3</b> average of 3 logged" in page
+    # The bars: how many entries got 1 star, 2 stars, and so on.
+    assert re.findall(r'<li style="--count: (\d)">', page) == ["0", "0", "0", "2", "1"]
+
+
+def test_diary_is_split_into_months(client: Client, owner: User) -> None:
+    the_list = make_list(owner, visibility="public")
+    for item, date in [("Dune", "2026-11-01"), ("Emma", "2026-11-30"), ("Ulysses", "2025-11-08")]:
+        day = datetime.date.fromisoformat(date)
+        add_entry(the_list=the_list, item_name=item, rating=4, review="", date=day)
+    page = client.get(f"/lists/{the_list.pk}/").content.decode()
+    assert re.findall(r"<h3>(.+?)</h3>", page) == ["November 2026", "November 2025"]
+
+
+def test_an_entry_gets_a_tile_with_its_name(client: Client, owner: User) -> None:
+    the_list = make_list(owner, visibility="public")
+    make_entry(the_list, "<b>Emma</b>")
+    page = client.get(f"/lists/{the_list.pk}/").content.decode()
+    assert "<b>&lt;b&gt;Emma&lt;/b&gt;</b></span>" in page
+
+
+def test_longest_word() -> None:
+    assert longest_word("The Left Hand of Darkness") == 8
 
 
 def test_stars() -> None:
-    assert "★★★★☆" in stars(4)
-    assert "4 out of 5" in stars(4)
+    assert 'aria-label="4 out of 5"' in stars(4)
+    assert "--rating: 4" in stars(4)  # What app.css lights them up by.
 
 
 def test_private_list_entries_are_hidden(client: Client, owner: User, other: User) -> None:

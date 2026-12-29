@@ -5,7 +5,8 @@ import re
 import pytest
 from django.contrib.staticfiles import finders
 from django.db import connection
-from django.test import Client
+from django.test import Client, RequestFactory
+from django.views.defaults import server_error
 from structlog.stdlib import ProcessorFormatter
 
 pytestmark = pytest.mark.django_db
@@ -54,12 +55,21 @@ def test_page_with_static_files_renders(client: Client) -> None:
     assert "/static/admin/css/base.css" in response.content.decode()
 
 
-def test_files_in_base_page_exist(client: Client) -> None:
-    """A wrong path is only a missing picture here, but in production it breaks every page."""
-    page = client.get("/login/").content.decode()
+def test_files_on_the_front_page_exist(client: Client) -> None:
+    """A wrong path is only a missing picture here, but in production it breaks the whole page."""
+    page = client.get("/").content.decode()
     files = set(re.findall(r'/static/([^"#]+)', page))
-    assert {"core/app.css", "core/icons.svg", "core/favicon.svg", "core/share.png"} <= files
+    assert {"core/app.css", "core/favicon.svg", "core/share.jpg"} <= files
     assert [file for file in files if not finders.find(file)] == []
+
+
+def test_every_picture_on_the_front_page_is_credited(client: Client) -> None:
+    pictures = set(re.findall(r"/static/core/landing/[^\"]+", client.get("/").content.decode()))
+    credits = re.findall(
+        r'<li><a href="https://commons\.wikimedia\.org/wiki/File:[^"]+">',
+        client.get("/credits/").content.decode(),
+    )
+    assert len(credits) == len(set(credits)) == len(pictures) > 0
 
 
 def test_missing_page_looks_like_the_app(client: Client) -> None:
@@ -67,4 +77,22 @@ def test_missing_page_looks_like_the_app(client: Client) -> None:
     assert response.status_code == 404
     page = response.content.decode()
     assert "Nothing here" in page
+    assert "core/app.css" in page
+
+
+def test_crash_page_looks_like_the_app(rf: RequestFactory) -> None:
+    """Django draws this one without the request, so nothing on it may need to know who's asking."""
+    response = server_error(rf.get("/"))
+    assert response.status_code == 500
+    page = response.content.decode()
+    assert "Something broke" in page
+    assert "core/app.css" in page
+    assert "Log in" not in page  # It can't tell whether you already are.
+
+
+def test_expired_form_page_looks_like_the_app() -> None:
+    response = Client(enforce_csrf_checks=True).post("/login/", {"username": "a", "password": "b"})
+    assert response.status_code == 403
+    page = response.content.decode()
+    assert "Try that again" in page
     assert "core/app.css" in page

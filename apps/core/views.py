@@ -7,3 +7,8 @@ def home(request: HttpRequest) -> HttpResponse:
     if request.user.is_authenticated:
         return redirect("my_lists")
     return render(request, "home.html")
+
+
+def credits(request: HttpRequest) -> HttpResponse:
+    """Who made the pictures on the front page."""
+    return render(request, "credits.html")

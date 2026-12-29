@@ -1,0 +1,2 @@
+{% load names %}{# A grey tile with the item's name, until items have pictures (ADR 017). The name is always written next to it as well, so screen readers skip this one. #}
+<span class="picture tile" style="--longest: {{ item.name|longest_word }}" aria-hidden="true"><b>{{ item.name }}</b></span>

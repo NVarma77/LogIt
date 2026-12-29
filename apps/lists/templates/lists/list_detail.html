@@ -1,26 +1,42 @@
 {% extends "base.html" %}
-{% load ratings static %}
+{% load names ratings static %}
 {% block title %}{{ list.topic }}{% endblock %}
 {% block category %}{{ list.topic.category }}{% endblock %}
 {% block description %}{{ entries|length }} logged by {{ list.owner.display_name|default:list.owner.username }}{% endblock %}
 {% block content %}
-  <div class="cover" style="view-transition-name: list-{{ list.pk }}">
-    {% include "lists/icon.html" with category=list.topic.category %}
-    <h1>{{ list.topic }}</h1>
-    <div class="title">
-      <p>
-        by <a href="{% url 'profile' list.owner.username %}">{{ list.owner.display_name }} @{{ list.owner.username }}</a> · {{ list.get_visibility_display|lower }}
+  <div class="band front" style="view-transition-name: list-{{ list.pk }}">
+    <div class="about" style="--longest: {{ list.topic.name|longest_word }}; --letters: {{ list.topic.name|length }}">
+      <h1>{{ list.topic }}</h1>
+      <p class="facts">
+        <b>{{ list.topic.category }}</b> · {{ list.get_visibility_display|lower }} ·
+        by <a href="{% url 'profile' list.owner.username %}">{{ list.owner.display_name }} @{{ list.owner.username }}</a>
         {% if is_owner %}· <a href="{% url 'edit_list' list.pk %}">Edit list</a>{% endif %}
       </p>
       {% if can_add_friend %}
         {% include "friends/buttons.html" with person=list.owner yes="Add friend" %}
       {% endif %}
+      {% if entries %}
+        {# How many of each rating, 1 star to 5. #}
+        <div class="spread">
+          <ol aria-hidden="true">
+            {% for count in spread %}<li style="--count: {{ count }}"></li>{% endfor %}
+          </ol>
+          <p><b>{{ average|floatformat:1 }}</b> average of {{ entries|length }} logged</p>
+        </div>
+      {% endif %}
     </div>
-    {% if entries %}
-      <p class="stats">
-        <span{% if just_logged %} class="new"{% endif %}><b>{{ entries|length }}</b> logged</span>
-        <span><b>{{ average|floatformat:1 }}</b> average</span>
-      </p>
+    {% if top3|length == 3 %}
+      <ol class="podium" aria-label="Top 3">
+        {% for entry in top3 %}
+          <li{% if entry.pk == just_logged %} class="new"{% endif %}>
+            {% include "catalog/picture.html" with item=entry.item %}
+            <div>
+              <b>{{ forloop.counter }}</b>
+              <p><strong>{{ entry.item }}</strong> {{ entry.rating|stars }}</p>
+            </div>
+          </li>
+        {% endfor %}
+      </ol>
     {% endif %}
   </div>
 
@@ -36,64 +52,59 @@
     </details>
   {% endif %}
 
-  {% if top3|length == 3 %}
-    <h2>Top 3</h2>
-    <ol class="podium">
-      {% for entry in top3 %}
-        <li{% if entry.pk == just_logged %} class="new"{% endif %}>
-          <div>
-            <strong>{{ entry.item }}</strong>
-            {{ entry.rating|stars }}
-          </div>
-          <b>{{ forloop.counter }}</b>
-        </li>
-      {% endfor %}
-    </ol>
-  {% endif %}
-
-  {% if is_owner or queue %}
-    <h2 id="to-try">To try</h2>
-    {% if is_owner %}
-      <form class="quick-add" method="post" action="{% url 'new_to_try' list.pk %}">
-        {% csrf_token %}
-        {{ to_try_form.as_div }}
-        <button>Add</button>
-      </form>
-    {% endif %}
-    {% if queue %}
-      <ul class="queue">
-        {% for to_try in queue %}
-          <li{% if to_try.pk == just_queued %} class="new"{% endif %}>
-            <strong>{{ to_try.item }}</strong>
-            {% if is_owner %}
-              <a class="button quiet" href="{% url 'new_entry' list.pk %}?item={{ to_try.item.name|urlencode }}">Rate it</a>
-              <form method="post" action="{% url 'delete_to_try' to_try.pk %}">
-                {% csrf_token %}<button aria-label="Remove {{ to_try.item }}">✕</button>
-              </form>
-            {% endif %}
-          </li>
+  <div class="columns">
+    <section>
+      <h2>Diary</h2>
+      {% if entries %}
+        {% regroup entries by month as months %}
+        {% for month in months %}
+          <h3>{{ month.grouper }}</h3>
+          <ol class="diary">
+            {% for entry in month.list %}
+              <li{% if entry.pk == just_logged %} class="new"{% endif %}>
+                <time datetime="{{ entry.date|date:'Y-m-d' }}"><b>{{ entry.date|date:"j" }}</b> {{ entry.date|date:"D" }}</time>
+                {% include "catalog/picture.html" with item=entry.item %}
+                <div>
+                  <strong>{{ entry.item }}</strong> {{ entry.rating|stars }}
+                  {% if entry.review %}<p>{{ entry.review }}</p>{% endif %}
+                </div>
+                {% if is_owner %}<a class="muted" href="{% url 'edit_entry' entry.pk %}" aria-label="Edit {{ entry.item }}">Edit</a>{% endif %}
+              </li>
+            {% endfor %}
+          </ol>
         {% endfor %}
-      </ul>
-    {% endif %}
-  {% endif %}
+      {% else %}
+        <p class="muted">Nothing logged yet.</p>
+      {% endif %}
+    </section>
 
-  <h2>Diary</h2>
-  {% if entries %}
-    <ol class="diary">
-      {% for entry in entries %}
-        <li{% if entry.pk == just_logged %} class="new"{% endif %}>
-          <time datetime="{{ entry.date|date:'Y-m-d' }}">
-            {{ entry.date|date:"M Y" }} <b>{{ entry.date|date:"j" }}</b>
-          </time>
-          <div>
-            <strong>{{ entry.item }}</strong> {{ entry.rating|stars }}
-            {% if entry.review %}<p>{{ entry.review }}</p>{% endif %}
-          </div>
-          {% if is_owner %}<a class="muted" href="{% url 'edit_entry' entry.pk %}">Edit</a>{% endif %}
-        </li>
-      {% endfor %}
-    </ol>
-  {% else %}
-    <p class="muted">Nothing logged yet.</p>
-  {% endif %}
+    {% if is_owner or queue %}
+      <section>
+        <h2 id="to-try">To try</h2>
+        {% if is_owner %}
+          <form class="quick-add" method="post" action="{% url 'new_to_try' list.pk %}">
+            {% csrf_token %}
+            {{ to_try_form.as_div }}
+            <button>Add</button>
+          </form>
+        {% endif %}
+        {% if queue %}
+          <ul class="queue">
+            {% for to_try in queue %}
+              <li{% if to_try.pk == just_queued %} class="new"{% endif %}>
+                {% include "catalog/picture.html" with item=to_try.item %}
+                <strong>{{ to_try.item }}</strong>
+                {% if is_owner %}
+                  <a href="{% url 'new_entry' list.pk %}?item={{ to_try.item.name|urlencode }}" aria-label="Rate {{ to_try.item }}">Rate it</a>
+                  <form method="post" action="{% url 'delete_to_try' to_try.pk %}">
+                    {% csrf_token %}<button aria-label="Remove {{ to_try.item }}">✕</button>
+                  </form>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </section>
+    {% endif %}
+  </div>
 {% endblock %}

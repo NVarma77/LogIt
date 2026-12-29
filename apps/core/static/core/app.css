@@ -1,68 +1,67 @@
 /* LogIt's only stylesheet: hand-written and dark only (ADR 009).
 
-   The system that keeps every page looking like the same app (ADR 016):
-   - Color only ever means a category. Everything else is grey, plus LogIt's own coral.
-   - Space is a multiple of 0.25rem (4px).
-   - Text is 0.875, 1, 1.25, 1.5, 2.5 or 3rem, all in Figtree. Page titles shrink a little on phones.
-   - Every corner is --radius. Only people are round. */
+   The rules that keep every page looking like the same app (ADR 017):
+   - Color means a category, at full strength. A list's page starts with a whole band of it.
+   - Everything else is plain grey, without a tint, so it doesn't change how pictures look.
+   - Different things have different shapes: pictures keep their own, buttons are blocks, people are round.
+   - Names and numbers are heavy and narrow. Everything else is small and plain.
+   - Space is a multiple of 0.25rem (4px). */
 
 @font-face {
-  font-family: Figtree;
-  src: url("figtree.woff2") format("woff2");
-  font-weight: 300 900; /* One variable font file covers every weight. */
+  font-family: Archivo;
+  src: url("archivo.woff2") format("woff2");
+  font-weight: 400 900; /* One variable font file covers every weight and width. */
+  font-stretch: 62% 125%;
   font-display: swap;
 }
 
 :root {
   color-scheme: dark; /* Dark date pickers and scrollbars. */
-  --radius: 0.75rem;
-  --error: oklch(0.71 0.18 23); /* Red everywhere: a green error would look like good news. */
+  --page: #1b1b1b;
+  --raised: #2a2a2a;
+  --line: #474747;
+  --field-line: #858585; /* Brighter, so form fields are easy to find. */
+  --muted: #b3b3b3;
+  --text: #f7f7f7;
+  --error: #ff7a66;
+  --accent: var(--text); /* Pages without a category have no color of their own. */
+  --tall: 1.5; /* How tall a picture is for its width. Covers are close to this, but keep their own shape. */
+  --books: #ffc400;
+  --food: #ff7a1a;
+  --games: #1fc95a;
+  --movies: #f0282d;
+  --places: #2b8cff;
 }
 
-/* A hue is an angle on the color wheel. Pages without a category use Food's, which is LogIt's coral.
-   In a form, picking a category gives the whole form its color. */
-:root,
-[data-category="Food"],
-form:has([data-category="Food"] :checked) {
-  --hue: 40;
-}
-
+/* Every category's color. In a form, picking a category gives the whole form its color. The pictures of
+   food and places are photos, which can be cropped to one shape. Covers can't: they have words on them. */
 [data-category="Books"],
 form:has([data-category="Books"] :checked) {
-  --hue: 85;
+  --accent: var(--books);
+}
+
+[data-category="Food"],
+form:has([data-category="Food"] :checked) {
+  --accent: var(--food);
+  --tall: 1.25;
+  --photo: 4 / 5;
 }
 
 [data-category="Games"],
 form:has([data-category="Games"] :checked) {
-  --hue: 155;
+  --accent: var(--games);
 }
 
 [data-category="Movies"],
 form:has([data-category="Movies"] :checked) {
-  --hue: 8;
+  --accent: var(--movies);
 }
 
 [data-category="Places"],
 form:has([data-category="Places"] :checked) {
-  --hue: 245;
-}
-
-/* Every color is oklch(lightness strength hue). Only the hue changes, so text is as easy to read on
-   one category as on another. They're worked out again wherever the hue can change, because a variable
-   keeps the value it had where it was set. */
-:root,
-[data-category],
-form {
-  /* Shadows barely show in the dark, so the closer something is, the lighter it gets. */
-  --page: oklch(0.18 0.008 var(--hue));
-  --raised: oklch(0.23 0.012 var(--hue));
-  --highest: oklch(0.31 0.016 var(--hue));
-  --field-line: oklch(0.57 0.02 var(--hue)); /* Brighter, so form fields are easy to find. */
-  --muted: oklch(0.73 0.018 var(--hue));
-  --text: oklch(0.95 0.005 var(--hue));
-  --accent: oklch(0.75 0.135 var(--hue));
-  --cover: oklch(0.4 0.082 var(--hue));
-  --drawing: oklch(0.52 0.1 var(--hue));
+  --accent: var(--places);
+  --tall: 1.25;
+  --photo: 4 / 5;
 }
 
 /* Page */
@@ -72,60 +71,90 @@ form {
 }
 
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh; /* The footer stays at the bottom of short pages. */
   margin: 0;
   background: var(--page);
   color: var(--text);
-  font: 1rem/1.5 Figtree, system-ui, sans-serif;
+  font: 0.9375rem/1.45 Archivo, system-ui, sans-serif;
   overflow-wrap: anywhere; /* Long names wrap instead of stretching the page. */
 }
 
-nav,
-main {
-  max-width: 54rem;
-  margin: 0 auto;
-  padding: 1rem 1.25rem;
-}
-
+/* Three columns: the page itself in the middle, and what's left on both sides. Bands take all three. */
 main {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem; /* The same space between any two things on a page... */
-  padding-block: 1.5rem 5rem;
+  grid-template-columns: minmax(1.25rem, 1fr) minmax(0, 62rem) minmax(1.25rem, 1fr);
+  flex: 1;
+  align-content: start;
+  row-gap: 1.5rem;
+  padding-bottom: 4rem;
+}
+
+main > * {
+  grid-column: 2;
+}
+
+main > :first-child:not(.band, .message) {
+  margin-top: 2rem;
+}
+
+.band,
+.message,
+nav {
+  grid-column: 1 / -1;
+  padding-inline: max(1.25rem, 50% - 31rem); /* Lines up with the middle column. */
 }
 
 h1,
 h2,
+h3,
 p,
 ol,
-ul {
+ul,
+dl,
+dd {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+p,
+dd {
+  text-wrap: pretty; /* No single word left over on the last line. */
+}
+
+/* Names and numbers: the same font as everything else, squeezed and heavy. */
+h1,
+h2,
+.logo,
+.list strong,
+.tile,
+.podium div b,
+.diary time b,
+.spread b {
+  font-stretch: 75%;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
+}
+
 h1 {
-  font-size: clamp(2.25rem, 8vw, 3rem);
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  font-size: clamp(2.5rem, 9vw, 3.75rem);
+  text-wrap: balance;
 }
 
 h2 {
-  margin: 1.5rem 0 -0.5rem; /* ...double before a new section, and less right after its heading. */
-  font-size: 1.25rem;
-  font-weight: 700;
+  font-size: 1.75rem;
 }
 
-.back {
-  margin-bottom: -1rem; /* The way back sits right above the title. */
+h3 {
+  color: var(--muted);
 }
 
 a {
   color: inherit;
-}
-
-a:not(.button, .cover):hover {
-  color: var(--accent);
+  text-underline-offset: 0.2em;
 }
 
 :focus-visible {
@@ -137,34 +166,88 @@ a:not(.button, .cover):hover {
   color: var(--muted);
 }
 
-/* Top bar */
+/* Menu, with a stripe of every category's color under it. On a list's page the band takes its place. */
 
 nav {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
-  gap: 0.5rem 1.25rem;
+  gap: 1.25rem;
+  min-height: 3.5rem;
+  background: #000;
+}
+
+body[data-category=""] nav {
+  border-bottom: 0.375rem solid;
+  border-image: linear-gradient(
+      90deg,
+      var(--books) 20%,
+      var(--food) 20% 40%,
+      var(--games) 40% 60%,
+      var(--movies) 60% 80%,
+      var(--places) 80%
+    )
+    1;
 }
 
 nav a {
+  font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
 }
 
-.logo {
-  margin-right: auto; /* Pushes everything else to the right. */
-  font-size: 1.5rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+nav a:hover,
+nav a[aria-current] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
 }
 
-.logo::after {
-  content: ".";
-  color: var(--accent);
+nav .logo {
+  margin-right: auto; /* Pushes everything else to the right. */
+  font-size: 1.75rem;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  padding: 1.5rem max(1.25rem, 50% - 31rem);
+  background: #000;
+  color: var(--muted);
+  font-size: 0.8125rem;
 }
 
 /* Building blocks */
+
+/* The top of every page about one list: a field of its color, with everything on it in black. */
+.band {
+  padding-block: 1.75rem 1.5rem;
+  background: var(--accent);
+  color: #000;
+}
+
+.band h1 {
+  margin-top: 0.5rem;
+}
+
+.band :focus-visible {
+  outline-color: #000;
+}
+
+.facts {
+  font-size: 0.8125rem;
+}
+
+/* Small capitals, for what kind of thing something is and when it happened. */
+.facts b,
+h3 {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
 
 button,
 .button {
@@ -172,26 +255,36 @@ button,
   align-items: center;
   justify-content: center;
   min-height: 2.75rem; /* 44px: easy to tap. */
-  padding: 0.5rem 1.25rem;
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 3px;
   background: var(--accent);
-  color: var(--page);
+  color: #000;
   font: inherit;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
   cursor: pointer;
 }
 
+button:hover,
+.button:hover {
+  filter: brightness(1.12);
+}
+
 .quiet,
 details[open] > .button {
-  border-color: var(--field-line);
-  background: none;
-  color: inherit;
+  background: var(--raised);
+  color: var(--text);
+}
+
+.band :is(button, .button) {
+  background: #000;
+  color: var(--text);
 }
 
 /* The button you pressed, while the next page is on its way (loading.js). */
 button[aria-busy] {
+  position: relative;
   color: transparent;
   pointer-events: none;
 }
@@ -201,25 +294,24 @@ button[aria-busy]::after {
   position: absolute;
   width: 1.25rem;
   height: 1.25rem;
-  border: 2px solid var(--page);
+  border: 2px solid #000;
   border-right-color: transparent;
   border-radius: 50%;
 }
 
-button.quiet[aria-busy]::after {
+:is(.quiet, .band button)[aria-busy]::after {
   border-color: var(--text) transparent var(--text) var(--text);
 }
 
 .message {
-  padding: 0.75rem 1.25rem;
-  border-radius: var(--radius);
-  background: var(--highest);
-  font-weight: 600;
+  padding-block: 0.625rem;
+  background: var(--text);
+  color: #000;
+  font-weight: 700;
 }
 
-.message::before {
-  content: "✓ ";
-  color: var(--accent);
+.message + .band {
+  margin-top: -1.5rem; /* No gap between the two. */
 }
 
 .choices {
@@ -232,11 +324,11 @@ button.quiet[aria-busy]::after {
   display: grid;
   flex: none;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.25rem;
+  height: 2.25rem;
   border-radius: 50%;
-  background: var(--highest);
-  font-weight: 600;
+  background: var(--line);
+  font-weight: 700;
 }
 
 /* A heading, or a name, with something next to it. */
@@ -253,46 +345,52 @@ button.quiet[aria-busy]::after {
 }
 
 .title .avatar {
-  width: 4rem;
-  height: 4rem;
-  font-size: 1.5rem;
+  width: 4.5rem;
+  height: 4.5rem;
+  font-size: 1.75rem;
 }
 
-.icon {
-  display: block;
-  width: 1.75rem;
-  height: 1.75rem;
-}
-
-/* The front of a list, in its category's color, with its category's drawing. Small on My lists, big
-   on its own page. */
-.cover {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  position: relative;
-  isolation: isolate; /* Keeps the drawing behind the text but in front of the color. */
-  overflow: hidden;
-  min-height: 11rem;
-  padding: 1.5rem;
-  border-radius: var(--radius);
-  background: var(--cover);
-  text-decoration: none;
-}
-
-.cover .icon {
-  position: absolute;
-  z-index: -1;
-  top: 1rem;
-  right: -1.5rem; /* Runs off the edge a little. */
-  width: 8rem;
-  height: 8rem;
-  color: var(--drawing);
+/* A star, cut out of a block of color. Five in a row, with only the rating's share lit. */
+.stars,
+#id_rating label::before {
+  --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 .8l2.8 6.1 6.6.8-4.9 4.6 1.3 6.6L10 15.6l-5.8 3.3 1.3-6.6L.6 7.7l6.6-.8z'/%3E%3C/svg%3E");
+  mask: var(--star) 0 0 / 1em 1em repeat-x;
 }
 
 .stars {
-  color: var(--accent);
-  white-space: nowrap;
+  display: inline-block;
+  width: 5em;
+  height: 1em;
+  background: linear-gradient(90deg, var(--accent) calc(var(--rating) * 1em), var(--line) 0);
+  vertical-align: -0.125em;
+}
+
+/* Pictures */
+
+.picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+  aspect-ratio: var(--photo, auto);
+  background: var(--raised); /* While it loads. */
+  object-fit: cover;
+}
+
+/* No picture: a grey stand-in with the name on it, as big as its longest word allows. Words of 14
+   letters or more are split instead of getting any smaller. */
+.tile {
+  display: flex;
+  aspect-ratio: 1 / var(--tall);
+  container-type: inline-size;
+  overflow: hidden;
+  background: var(--line);
+  color: var(--text);
+}
+
+.tile b {
+  padding: 7cqw;
+  font-size: clamp(12cqw, 165cqw / var(--longest), 27cqw);
 }
 
 /* Forms */
@@ -300,8 +398,9 @@ button.quiet[aria-busy]::after {
 form.card {
   display: grid;
   gap: 1.25rem;
-  padding: 1.5rem;
-  border-radius: var(--radius);
+  max-width: 40rem;
+  padding: 1.25rem;
+  border-top: 0.25rem solid var(--accent);
   background: var(--raised);
 }
 
@@ -321,6 +420,7 @@ legend {
 
 label,
 legend {
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
@@ -331,10 +431,11 @@ textarea {
   margin-top: 0.25rem;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--field-line);
-  border-radius: var(--radius);
-  background: var(--page);
+  border-radius: 0;
+  background: #000;
   color: inherit;
   font: inherit;
+  font-size: 1rem; /* Any smaller, and iPhones zoom in on the field. */
 }
 
 textarea {
@@ -344,7 +445,7 @@ textarea {
 
 .helptext {
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
 }
 
 .errorlist {
@@ -364,7 +465,7 @@ textarea {
 #id_visibility {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.25rem;
   margin-top: 0.25rem;
 }
 
@@ -373,7 +474,6 @@ textarea {
 #id_visibility label {
   display: block;
   position: relative;
-  border-radius: var(--radius);
   cursor: pointer;
 }
 
@@ -392,14 +492,18 @@ textarea {
 }
 
 #id_rating label {
+  padding: 0.125rem;
   color: var(--field-line);
   font-size: 0; /* Hides "3 stars" from view but not from screen readers. */
 }
 
 #id_rating label::before {
-  content: "★";
+  content: "";
+  display: block;
+  width: 1em;
+  height: 1em;
+  background: currentColor;
   font-size: 2.5rem;
-  line-height: 1.2;
 }
 
 /* Lit up: the chosen star and all before it or, while pointing, everything up to the pointer. */
@@ -409,215 +513,213 @@ textarea {
   color: var(--accent);
 }
 
+#id_category label,
 #id_visibility label {
-  padding: 0.5rem 1.25rem;
-  border: 1px solid var(--field-line);
-}
-
-#id_category {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr));
+  padding: 0.625rem 1rem;
+  background: #000;
 }
 
 #id_category label {
-  display: grid;
-  gap: 0.5rem;
-  padding: 0.75rem;
-  background: var(--cover);
+  border-top: 0.25rem solid var(--accent);
+}
+
+#id_visibility label {
+  border-top: 0.25rem solid var(--field-line);
 }
 
 #id_category label:has(:checked),
 #id_visibility label:has(:checked) {
   border-color: var(--accent);
   background: var(--accent);
-  color: var(--page);
+  color: #000;
 }
 
 .quick-add {
   display: flex;
   align-items: end;
-  gap: 0.5rem;
+  gap: 0.25rem;
 }
 
 .quick-add div {
   flex: 1; /* The text box takes whatever room the button leaves. */
 }
 
-/* Log in and Sign up: the five categories side by side, and what LogIt is for. */
-
-.strip {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  overflow: hidden;
-  border-radius: var(--radius);
-}
-
-.strip span {
-  display: grid;
-  place-items: center;
-  height: clamp(6rem, 24vw, 11rem);
-  background: var(--cover);
-}
-
-.strip .icon {
-  width: 50%;
-  height: 50%;
-  color: var(--accent);
-}
-
-.promise {
-  max-width: 30rem;
-  font-size: 1.5rem;
-  font-weight: 600;
-  line-height: 1.25;
-  text-wrap: balance;
-}
-
-/* Landing page: made-up lists, built from the same covers, podium and diary as real ones. */
-
-.hero {
-  display: grid;
-  gap: 1.5rem;
-  padding-block: 1.5rem;
-}
-
-.hero h1 {
-  max-width: 44rem;
-  text-wrap: balance;
-}
-
-.hero p {
-  max-width: 34rem;
-  font-size: 1.25rem;
-}
-
-/* Five covers fill six places, because the first one is twice as wide. */
-.examples {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-}
-
-.examples .cover {
-  padding: 1rem;
-}
-
-.examples .icon {
-  width: 6rem; /* Leaves room for a name on two lines. */
-  height: 6rem;
-}
-
-.examples .cover:first-child {
-  grid-column: span 2;
-}
-
-.examples strong {
-  font-size: 1.25rem;
-  line-height: 1.25;
-}
-
-@media (min-width: 40rem) {
-  .examples {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .examples .cover {
-    padding: 1.5rem;
-  }
-
-  .examples .icon {
-    width: 8rem;
-    height: 8rem;
-  }
-
-  .examples strong {
-    font-size: 1.5rem;
-  }
-}
-
-.example {
-  display: grid;
-  gap: 1rem;
-  padding: 1.5rem;
-  border-radius: var(--radius);
-  background: var(--raised);
-}
-
-.example .diary li:last-child {
-  padding-bottom: 0;
-  border: 0;
-}
-
-.who {
-  margin: 0;
-}
-
-.who div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1rem;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid var(--highest);
-}
-
-.who dt {
-  flex: 0 0 8rem;
-  font-weight: 600;
-}
-
-.who dd {
-  flex: 1 1 14rem; /* Beside the name or, on a phone, below it. */
-  margin: 0;
-  color: var(--muted);
-}
-
-/* My lists */
+/* My lists, and lists on profiles: a block of the list's color with its best pictures on top. */
 
 .lists {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+  gap: 1.5rem;
 }
 
-.lists .cover {
-  height: 100%;
-}
-
-.lists strong {
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-}
-
-.lists .cover span {
-  font-size: 0.875rem;
-}
-
-/* List page */
-
-main > .cover {
-  gap: 0.5rem;
-  min-height: 16rem;
-}
-
-main > .cover .icon {
-  right: -2rem;
-  width: clamp(10rem, 40vw, 16rem);
-  height: clamp(10rem, 40vw, 16rem);
-}
-
-.stats {
+.list {
   display: flex;
-  gap: 2rem;
-  margin-top: 0.75rem;
+  flex-direction: column;
+  height: 100%; /* As tall as the one next to it. */
+  padding-bottom: 0.75rem;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--accent);
+  color: #000;
+  text-decoration: none;
 }
 
-.stats b {
+/* Pictures side by side, all equally tall, running off the edge. */
+.strip {
+  display: flex;
+  gap: 2px;
+  height: 12rem;
+}
+
+.strip .picture {
+  flex: none;
+  width: auto;
+  max-width: 18rem;
+  height: 100%;
+  aspect-ratio: auto; /* Photos show their full width here. */
+  border-radius: 0;
+}
+
+.strip .tile {
+  width: 9.5rem;
+}
+
+.list strong {
+  margin-top: auto; /* The name stays at the bottom, also without pictures. */
+  padding: 0.75rem 0.75rem 0.375rem;
+  font-size: 1.75rem;
+}
+
+.list .facts {
+  padding: 0 0.75rem;
+}
+
+/* List page: the name and how you rated on the left, the top 3 on the right. Both stand on the
+   bottom of the band. */
+
+.front {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 2rem;
+  padding-block: 2rem 0;
+}
+
+.about {
+  display: flex;
+  flex: 1 1 16rem;
+  flex-direction: column;
+  align-self: stretch;
+  align-items: start;
+  gap: 1rem;
+  max-width: 30rem;
+  container-type: inline-size;
+}
+
+/* The rating bars touch the bottom of the band. Anything else keeps its distance. */
+.about > :last-child:not(.spread) {
+  margin-bottom: 1.75rem;
+}
+
+/* Fewer than three entries, so no podium next to it. */
+.about:only-child {
+  max-width: none;
+}
+
+/* As big as its longest word and its whole length allow, but never small. */
+.about h1 {
+  margin: 0;
+  font-size: max(2rem, min(5.5rem, 170cqw / max(8, var(--longest)), 32rem / sqrt(var(--letters))));
+  line-height: 0.88;
+}
+
+.spread {
+  display: flex;
+  align-items: end;
+  gap: 0.75rem;
+  margin-top: auto;
+  font-size: 0.8125rem;
+}
+
+.spread ol {
+  display: flex;
+  align-items: end;
+  gap: 2px;
+}
+
+.spread li {
+  width: 1.5rem;
+  height: calc(4px + var(--count) * 1.25rem);
+  max-height: 7.5rem;
+  background: #000;
+}
+
+.spread p {
+  padding-bottom: 0.75rem;
+}
+
+.spread b {
   display: block;
-  font-size: 2.5rem;
-  font-weight: 700;
-  line-height: 1;
+  font-size: 3.5rem;
+}
+
+.podium {
+  --gap: 0.5rem;
+  display: grid;
+  flex: 2 1 30rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--gap);
+  container-type: inline-size;
+}
+
+/* The page lists 1st, 2nd, 3rd in order; these place 1st in the middle, on the tallest step. The height
+   is a picture's plus its step's, so 1st is always the highest: under a short cover, the step grows. */
+.podium li {
+  --step: 8.5rem;
+  display: flex;
+  flex-direction: column;
+  order: 2;
+  min-height: calc((100cqw - 2 * var(--gap)) / 3 * var(--tall) + var(--step));
+}
+
+.podium li:nth-child(2) {
+  --step: 6.75rem;
+  order: 1;
+}
+
+.podium li:nth-child(3) {
+  --step: 5rem;
+  order: 3;
+}
+
+.podium div {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: 0.25rem 0.625rem;
+  padding: 0.625rem;
+  background: #000;
+  color: var(--text);
+  font-size: 0.875rem;
+  line-height: 1.2;
+}
+
+.podium div b {
+  font-size: 2.75rem;
+  line-height: 0.8;
+}
+
+.podium p {
+  flex: 1 1 4.5rem; /* Next to the number or, when that leaves under 4.5rem, below it. */
+}
+
+.podium strong {
+  display: -webkit-box; /* Cuts a name off after three lines. The diary shows it in full. */
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 
 summary {
@@ -633,86 +735,95 @@ details[open] > .button {
   margin-bottom: 1rem;
 }
 
-.podium {
-  --gap: 0.5rem;
+/* The diary, with what's next beside it or, on a phone, below. */
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2.5rem;
+}
+
+.columns section {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: end;
-  gap: var(--gap);
-  text-align: center;
+  flex: 1 1 17rem;
+  align-content: start;
+  gap: 0.75rem;
 }
 
-.podium strong {
-  display: -webkit-box; /* Cuts a name off after three lines. The diary shows it in full. */
-  overflow: hidden;
-  line-height: 1.25;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+.columns section:first-child {
+  flex: 2.2 1 24rem;
 }
 
-.podium .stars {
-  font-size: 0.875rem;
+.columns h3 {
+  margin-top: 0.75rem;
 }
 
-/* The step they stand on. */
-.podium b {
-  display: block;
-  margin-top: 0.5rem;
-  padding-top: 0.75rem;
-  border-radius: var(--radius) var(--radius) 0 0;
-  font-size: 2.5rem;
-  font-weight: 700;
-  line-height: 1;
-}
-
-/* The page lists 1st, 2nd, 3rd in order; these place 1st in the middle, on the tallest step. */
-.podium li:nth-child(1) {
-  order: 2;
-}
-
-.podium li:nth-child(1) b {
-  height: 9rem;
-  background: var(--accent);
-  color: var(--page);
-}
-
-.podium li:nth-child(2) {
-  order: 1;
-}
-
-.podium li:nth-child(2) b {
-  height: 6.5rem;
-  background: var(--drawing);
-}
-
-.podium li:nth-child(3) {
-  order: 3;
-}
-
-.podium li:nth-child(3) b {
-  height: 4.5rem;
-  background: var(--cover);
-}
-
+.diary li,
 .queue li,
-.people li,
-.diary li {
+.people li {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid var(--highest);
+  padding: 0.625rem 0;
+  border-top: 1px solid var(--line);
 }
 
-.queue strong,
+.diary li {
+  align-items: start;
+  gap: 1rem;
+}
+
+.diary time {
+  flex: none;
+  width: 2.25rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.diary time b {
+  display: block;
+  color: var(--text);
+  font-size: 1.75rem;
+}
+
+.diary .picture {
+  flex: none;
+  width: 3.5rem;
+}
+
+.queue .picture {
+  flex: none;
+  width: 2.5rem;
+}
+
 .diary div {
-  flex: 1; /* Pushes the buttons to the right. */
+  flex: 1; /* Pushes the rest to the right. */
+}
+
+.diary strong {
+  font-size: 1.125rem;
+  line-height: 1.25;
+}
+
+.diary p {
+  margin-top: 0.25rem;
+}
+
+.queue strong {
+  flex: 1;
+  line-height: 1.25;
+}
+
+.queue a {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  font-size: 0.875rem;
 }
 
 .queue button {
   width: 2.75rem;
+  margin-right: -0.75rem;
   padding: 0;
-  border: 0;
   background: none;
   color: var(--muted);
 }
@@ -726,51 +837,107 @@ details[open] > .button {
   text-decoration: none;
 }
 
-.diary li {
-  align-items: start;
+/* Landing page: a list's band, then a row of pictures for each of the other categories. */
+
+.row {
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  margin-top: -1.5rem; /* No gap between bands. */
+  padding: 0;
+}
+
+.row p {
+  grid-column: 2;
+  max-width: 21rem;
+  padding: 1.25rem 1.5rem 1.25rem 0;
+  font-size: 2.5rem;
+  font-stretch: 75%;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 0.92;
+  text-wrap: balance;
+}
+
+.example {
+  display: grid;
+  flex: 2 1 30rem;
+  gap: 0.75rem;
+}
+
+/* From where the podium starts to the edge of the window. */
+.row .strip {
+  grid-column: 2 / -1;
+  height: 14rem;
+  margin-left: 22.6875rem;
+  overflow: hidden;
+}
+
+.row > * {
+  grid-row: 1;
+}
+
+@media (max-width: 45rem) {
+  .row p {
+    max-width: none;
+    padding-bottom: 1rem;
+  }
+
+  .row .strip {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    height: 11rem;
+    margin-left: 0;
+  }
+}
+
+.row + .columns {
+  margin-top: 2rem;
+}
+
+.credits {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.who {
+  display: grid;
   gap: 1rem;
-  padding: 1rem 0;
+  margin-top: 1.5rem;
 }
 
-.diary strong {
-  font-size: 1.25rem;
-  line-height: 1.25;
+.who dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1.5rem;
 }
 
-.diary time {
-  flex: none;
-  width: 4rem;
-  color: var(--muted);
-  font-size: 0.875rem;
+.who dl div {
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--line);
 }
 
-.diary time b {
-  display: block;
-  color: var(--text);
-  font-size: 1.5rem;
+.who dt {
   font-weight: 700;
-  line-height: 1.25;
 }
 
-/* Motion: only for people who haven't asked their device for less of it. Nothing is said by movement
-   alone, and nothing moves just because the pointer is over it. */
-
-button:hover,
-.button:hover,
-a.cover:hover {
-  filter: brightness(1.1);
+.who dd {
+  color: var(--muted);
 }
+
+/* Movement, unless the person's device asks for less of it. */
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Opening a list, its cover grows into the top of its page, and shrinks back on the way out. The
-     browser matches the two covers by view-transition-name, which is in the HTML because it holds
+  /* Opening a list, its block grows into the band at the top of its page, and shrinks back on the way
+     out. The browser matches the two by view-transition-name, which is in the HTML because it holds
      the list's number. */
   @view-transition {
     navigation: auto;
   }
 
-  .cover {
-    view-transition-class: cover;
+  .list,
+  .front {
+    view-transition-class: list;
   }
 
   /* Show only the new page. By default the browser fades from a picture of the old page, which it
@@ -783,18 +950,16 @@ a.cover:hover {
     animation: none;
   }
 
-  /* The two covers have different shapes, so the new one is cropped to the box while it grows. */
-  ::view-transition-new(*.cover) {
+  /* The two have different shapes, so the new one is cropped to the box while it grows. */
+  ::view-transition-new(*.list) {
     height: 100%;
     overflow: clip;
-    border-radius: var(--radius);
     object-fit: cover;
     object-position: left bottom;
   }
 
   button,
-  .button,
-  a.cover {
+  .button {
     transition:
       filter 0.15s,
       scale 0.1s;
@@ -814,25 +979,25 @@ a.cover:hover {
     animation: arrive 0.25s ease-out;
   }
 
-  /* The one big moment: a new top-3 entry, or a brand-new list's cover, rises up the page. It starts
-     slow, speeds up, and lands softly. */
+  /* The one big moment: a new top-3 entry's picture, or a brand-new list's band, rises up the page. It
+     starts slow, speeds up, and lands softly. */
   .podium .new {
-    animation: none; /* Only the name moves. The step stays where it is. */
+    animation: none; /* Only the picture moves. The step stays where it is. */
   }
 
-  .podium .new div,
-  .created ~ .cover {
+  .podium .new .picture,
+  .created ~ .front {
     position: relative;
     z-index: 1;
     animation: rise 0.7s cubic-bezier(0.7, 0, 0.2, 1);
   }
 
   /* The entries it beat wait on their old step, then move down one as it lands. */
-  .podium .new ~ li:nth-child(2) div {
+  .podium .new ~ li:nth-child(2) .picture {
     animation: from-1st 0.3s 0.35s backwards ease-out;
   }
 
-  .podium .new ~ li:nth-child(3) div {
+  .podium .new ~ li:nth-child(3) .picture {
     animation: from-2nd 0.3s 0.35s backwards ease-out;
   }
 }
@@ -860,15 +1025,15 @@ a.cover:hover {
   }
 }
 
-/* 1st stands in the middle, 2nd on the left, 3rd on the right, each on a lower step. */
+/* 1st is one place to the right of 2nd, and 2nd is two to the left of 3rd. Each step is 1.75rem taller. */
 @keyframes from-1st {
   from {
-    translate: calc(100% + var(--gap)) -2.5rem;
+    translate: calc(100% + var(--gap)) -1.75rem;
   }
 }
 
 @keyframes from-2nd {
   from {
-    translate: calc(-200% - 2 * var(--gap)) -2rem;
+    translate: calc(-200% - 2 * var(--gap)) -1.75rem;
   }
 }

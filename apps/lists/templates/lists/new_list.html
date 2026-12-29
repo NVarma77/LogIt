@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}New list{% endblock %}
 {% block content %}
-  <p class="back"><a class="muted" href="{% url 'my_lists' %}">← My lists</a></p>
+  <p><a class="muted" href="{% url 'my_lists' %}">← My lists</a></p>
   <h1>New list</h1>
   <form class="card" method="post">
     {% csrf_token %}
