@@ -2,10 +2,8 @@
 {% block title %}Add something to try{% endblock %}
 {% block category %}{{ list.topic.category }}{% endblock %}
 {% block content %}
-  <div class="band">
-    <p><a href="{% url 'list_detail' list.pk %}">← {{ list.topic }}</a></p>
-    <h1>Add something to try</h1>
-  </div>
+  <p><a class="muted" href="{% url 'list_detail' list.pk %}">← {{ list.topic }}</a></p>
+  <h1>Add something to try</h1>
   <form class="card" method="post">
     {% csrf_token %}
     {{ form.as_div }}

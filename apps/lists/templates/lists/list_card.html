@@ -1,12 +1,12 @@
 <li>
   {# The band on the list's own page has the same name, so the browser turns one into the other. #}
   <a class="list" data-category="{{ list.topic.category }}" href="{% url 'list_detail' list.pk %}" style="view-transition-name: list-{{ list.pk }}">
-    {% if list.best %}
-      <span class="strip">
-        {% for entry in list.best %}{% include "catalog/picture.html" with item=entry.item %}{% endfor %}
-      </span>
-    {% endif %}
     <strong>{{ list.topic }}</strong>
     <span class="facts"><b>{{ list.topic.category }}</b> · {{ list.entry_count }} logged · {{ list.get_visibility_display|lower }}</span>
+    {% if list.best %}
+      <ol>
+        {% for entry in list.best %}<li><b>{{ forloop.counter }}</b> {{ entry.item }}</li>{% endfor %}
+      </ol>
+    {% endif %}
   </a>
 </li>

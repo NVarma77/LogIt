@@ -199,7 +199,7 @@ def test_list_page_shows_count_and_average(client: Client, owner: User) -> None:
     for item, rating in [("Dune", 5), ("Emma", 4), ("Ulysses", 4)]:
         make_entry(the_list, item, rating)
     page = client.get(f"/lists/{the_list.pk}/").content.decode()
-    assert "<b>4.3</b> average of 3 logged" in page
+    assert "<b>4.3</b> average of 3" in page
     # The bars: how many entries got 1 star, 2 stars, and so on.
     assert re.findall(r'<li style="--count: (\d)">', page) == ["0", "0", "0", "2", "1"]
 
@@ -211,13 +211,6 @@ def test_diary_is_split_into_months(client: Client, owner: User) -> None:
         add_entry(the_list=the_list, item_name=item, rating=4, review="", date=day)
     page = client.get(f"/lists/{the_list.pk}/").content.decode()
     assert re.findall(r"<h3>(.+?)</h3>", page) == ["November 2026", "November 2025"]
-
-
-def test_an_entry_gets_a_tile_with_its_name(client: Client, owner: User) -> None:
-    the_list = make_list(owner, visibility="public")
-    make_entry(the_list, "<b>Emma</b>")
-    page = client.get(f"/lists/{the_list.pk}/").content.decode()
-    assert "<b>&lt;b&gt;Emma&lt;/b&gt;</b></span>" in page
 
 
 def test_longest_word() -> None:

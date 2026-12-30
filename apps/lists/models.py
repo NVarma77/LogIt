@@ -26,8 +26,8 @@ class ListQuerySet(models.QuerySet["List"]):
             .prefetch_related(
                 models.Prefetch(
                     "entry_set",
-                    # Only the first few of each list: the strip has no room for more.
-                    Entry.objects.select_related("item").order_by("-rating", "-date", "-pk")[:8],
+                    # Only the top 3 of each list.
+                    Entry.objects.select_related("item").order_by("-rating", "-date", "-pk")[:3],
                     to_attr="best",
                 )
             )

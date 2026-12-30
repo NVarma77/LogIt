@@ -199,9 +199,8 @@ def test_a_lists_card_shows_its_best_entries_first(client: Client, owner: User) 
         name, rating = f"Place {number}", 5 if number > 8 else 3
         add_entry(the_list=the_list, item_name=name, rating=rating, review="", date=day)
     client.force_login(owner)
-    names = re.findall(r"<b>(Place \d+)</b>", client.get("/lists/").content.decode())
-    assert names[:3] == ["Place 10", "Place 9", "Place 8"]  # Newer first when ratings are equal.
-    assert len(names) == 8  # There's no room for more.
+    names = re.findall(r"</b> (Place \d+)</li>", client.get("/lists/").content.decode())
+    assert names == ["Place 10", "Place 9", "Place 8"]  # Newer first when ratings are equal.
 
 
 def test_my_lists_takes_the_same_number_of_queries_however_many_lists(

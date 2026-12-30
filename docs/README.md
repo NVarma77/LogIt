@@ -4,7 +4,7 @@ A record of everything built in LogIt so far: what each slice did, the decisions
 the concepts it touched. The product plan is the [main README](../README.md); full reasoning is
 in [decisions/](decisions/); the step-by-step record (including mistakes) is [ai-log.md](ai-log.md).
 
-Status (2026-12-29): Phase 1 done and [live](https://logit-jmv1.onrender.com/). The to-try queue, the account
+Status (2026-12-30): Phase 1 done and [live](https://logit-jmv1.onrender.com/). The to-try queue, the account
 page, fixing names, friends, friends-only lists, a new look, and a landing page are built. The last of the basics, password
 resets, is on hold for now. Phase 2 has its eval and trigram baseline, and waits until the basics are done.
 
@@ -28,8 +28,9 @@ resets, is on hold for now. Phase 2 has its eval and trigram baseline, and waits
 | 13 | 2026-12-28 | A new look: a color, drawing, and cover per category | [016](decisions/016-category-covers.md) |
 | 14 | 2026-12-28 | A landing page for visitors | |
 | 15 | 2026-12-29 | Real pictures on the front page, hard type, full-strength color | [017](decisions/017-real-pictures.md) |
+| 16 | 2026-12-30 | A calmer look: color as a label, tidy pictures | [018](decisions/018-color-as-a-label.md) |
 
-Tests: 176, all passing. CI runs ruff, ruff format, mypy (strict), `makemigrations --check`, pytest.
+Tests: 175, all passing. CI runs ruff, ruff format, mypy (strict), `makemigrations --check`, pytest.
 
 ## Slice 0: foundations
 - **Stack:** Django monolith, server-rendered templates, Postgres 18 from day one (search runs on
@@ -168,6 +169,12 @@ Tests: 176, all passing. CI runs ruff, ruff format, mypy (strict), `makemigratio
 - The diary is split into months, and bars show how many of each rating a list has.
 - New pages for crashes and expired forms, and a footer.
 - No new tables, and no new JavaScript.
+
+## Slice 16: a calmer look
+- Color is a thin line, a label, or stars. Only a list's own page has a big area of it.
+- The grey tiles are gone. A list's card is its name and top 3, and the podium is big numbers and names.
+- The front page has 13 pictures instead of 25, in rows that line up.
+- "Log something" opens its own page. An empty list still shows the form.
 
 ## Concepts to be able to explain
 - Why a custom User model has to come before the first migration.

@@ -206,10 +206,11 @@ def test_only_a_changed_topic_is_logged_as_a_decision(client: Client, owner: Use
 def test_new_entries_start_on_the_visitors_own_date(client: Client, owner: User) -> None:
     script = "core/today.js"
     the_list = make_list(owner, visibility="public")
-    entry = log(the_list, "Dune")
     new = f"/lists/{the_list.pk}/entries/new/"
     assert finders.find(script)
+    # The form is on the list's own page only while the list is empty.
     assert script in client.get(f"/lists/{the_list.pk}/").content.decode()
+    entry = log(the_list, "Dune")
     assert script in client.get(new).content.decode()
     # Never over a date someone already picked: an existing entry, or a form shown again.
     assert script not in client.get(f"/entries/{entry.pk}/edit/").content.decode()

@@ -2,6 +2,31 @@
 
 What Claude did, what Neel reviewed or rewrote, and what Claude got wrong. Newest first.
 
+## 2026-12-30 — Slice 16: a calmer look
+
+**Neel decided**
+- The new look was off: too many colors, pictures not organized. Asked for a judge agent to say what was wrong.
+- Compared this version with the live one, and said yes to it.
+
+**Claude did, and why**
+- Had a separate agent judge screenshots before it read any code or reasons. It gave My lists 3 out of 10.
+- Followed nearly all of its advice: color as a label, no frames without pictures, list names first. ADR 018.
+- Kept the podium's steps, which are Neel's idea.
+
+**Verified (real results)**
+- 175 tests passed; ruff, ruff format, mypy, `makemigrations --check` clean (in Docker).
+- In Chrome, every page at 375 and 1280 px, and the main ones at 320 and 768: none scroll sideways, and every
+  button and text box is at least 44px tall.
+- Contrast measured on 30 page views: nothing below the guidelines, after making small red numbers grey.
+- Looked at frames from the podium and page-change animations.
+- **Not checked:** a real phone, Firefox, Safari. The judge hasn't scored this version.
+
+**Claude got wrong**
+- Slice 15 went live with frames made for pictures that didn't exist yet, so grey boxes became the content.
+
+**Not reviewed yet**
+- Neel saw the preview, but hasn't read the code.
+
 ## 2026-12-29 — Slice 15: real pictures and hard type
 
 **Neel decided**

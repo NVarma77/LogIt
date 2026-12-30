@@ -82,6 +82,7 @@ def list_detail(request: HttpRequest, pk: int) -> HttpResponse:
             "top3": top3,
             "average": average,
             "spread": spread,
+            "most": max(spread),
             "queue": queue,
             # new_entry and new_to_try leave these notes. Taking them out means the new row is
             # only animated once.

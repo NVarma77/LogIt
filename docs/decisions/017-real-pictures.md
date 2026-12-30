@@ -1,6 +1,6 @@
 # 017: Real pictures, hard type, and full-strength color
 
-Status: Accepted (2026-12-29). Replaces the look from [016](016-category-covers.md). Its rules on motion, forms
+Status: Accepted (2026-12-29). [018](018-color-as-a-label.md) changed how color and pictures are used. Replaces the look from [016](016-category-covers.md). Its rules on motion, forms
 behind buttons, and color only ever meaning a category still hold.
 
 ## Context

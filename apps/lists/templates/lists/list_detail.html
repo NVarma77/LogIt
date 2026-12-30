@@ -16,12 +16,15 @@
         {% include "friends/buttons.html" with person=list.owner yes="Add friend" %}
       {% endif %}
       {% if entries %}
-        {# How many of each rating, 1 star to 5. #}
-        <div class="spread">
-          <ol aria-hidden="true">
-            {% for count in spread %}<li style="--count: {{ count }}"></li>{% endfor %}
-          </ol>
-          <p><b>{{ average|floatformat:1 }}</b> average of {{ entries|length }} logged</p>
+        <div class="numbers">
+          {% if is_owner %}<a class="button" href="{% url 'new_entry' list.pk %}">Log something</a>{% endif %}
+          {# How many of each rating, 1 star to 5. #}
+          <div class="spread" style="--most: {{ most }}">
+            <ol aria-hidden="true">
+              {% for count in spread %}<li style="--count: {{ count }}"></li>{% endfor %}
+            </ol>
+            <p><b>{{ average|floatformat:1 }}</b> average of {{ entries|length }}</p>
+          </div>
         </div>
       {% endif %}
     </div>
@@ -29,7 +32,6 @@
       <ol class="podium" aria-label="Top 3">
         {% for entry in top3 %}
           <li{% if entry.pk == just_logged %} class="new"{% endif %}>
-            {% include "catalog/picture.html" with item=entry.item %}
             <div>
               <b>{{ forloop.counter }}</b>
               <p><strong>{{ entry.item }}</strong> {{ entry.rating|stars }}</p>
@@ -40,16 +42,13 @@
     {% endif %}
   </div>
 
-  {% if is_owner %}
-    <details{% if not entries %} open{% endif %}>
-      <summary class="button">Log something</summary>
-      <form class="card" method="post" action="{% url 'new_entry' list.pk %}">
-        {% csrf_token %}
-        {{ form.as_div }}
-        <button>Log it</button>
-      </form>
-      <script src="{% static 'core/today.js' %}"></script>
-    </details>
+  {% if is_owner and not entries %}
+    <form class="card" method="post" action="{% url 'new_entry' list.pk %}">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <button>Log it</button>
+    </form>
+    <script src="{% static 'core/today.js' %}"></script>
   {% endif %}
 
   <div class="columns">
@@ -63,7 +62,6 @@
             {% for entry in month.list %}
               <li{% if entry.pk == just_logged %} class="new"{% endif %}>
                 <time datetime="{{ entry.date|date:'Y-m-d' }}"><b>{{ entry.date|date:"j" }}</b> {{ entry.date|date:"D" }}</time>
-                {% include "catalog/picture.html" with item=entry.item %}
                 <div>
                   <strong>{{ entry.item }}</strong> {{ entry.rating|stars }}
                   {% if entry.review %}<p>{{ entry.review }}</p>{% endif %}
@@ -92,7 +90,6 @@
           <ul class="queue">
             {% for to_try in queue %}
               <li{% if to_try.pk == just_queued %} class="new"{% endif %}>
-                {% include "catalog/picture.html" with item=to_try.item %}
                 <strong>{{ to_try.item }}</strong>
                 {% if is_owner %}
                   <a href="{% url 'new_entry' list.pk %}?item={{ to_try.item.name|urlencode }}" aria-label="Rate {{ to_try.item }}">Rate it</a>
