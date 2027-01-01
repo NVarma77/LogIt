@@ -11,8 +11,8 @@
     <button>Save</button>
   </form>
   <p class="muted">
-    <a href="{% url 'change_password' %}">Change password</a> ·
-    <a href="{% url 'delete_account' %}">Delete account</a>
+    <a href="{% url 'change_password' %}">Change password</a> or
+    <a href="{% url 'delete_account' %}">delete your account</a>
   </p>
   <form method="post" action="{% url 'logout' %}">
     {% csrf_token %}<button class="quiet">Log out</button>

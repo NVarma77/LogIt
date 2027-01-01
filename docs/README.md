@@ -32,6 +32,7 @@ resets, is on hold for now. Phase 2 has its eval and trigram baseline, and waits
 | 17 | 2026-12-31 | A landing page after Apple's: few words, big pictures, movement | [019](decisions/019-apple-style-landing-page.md) |
 | 18 | 2026-12-31 | Log in, Sign up, and My lists in the front page's style | [019](decisions/019-apple-style-landing-page.md) |
 | 19 | 2026-12-31 | The same look on every page | [020](decisions/020-one-look-everywhere.md) |
+| 20 | 2026-12-31 | Fewer signs of a generated page, and clearer words | |
 
 Tests: 175, all passing. CI runs ruff, ruff format, mypy (strict), `makemigrations --check`, pytest.
 
@@ -193,6 +194,12 @@ Tests: 175, all passing. CI runs ruff, ruff format, mypy (strict), `makemigratio
 - A list's page is its tile from My lists, grown to the whole window, with the diary and to-try tiles below.
 - The colored band and the Archivo font are gone. 1st place has the color.
 - Friends, profiles, the account page, and every form use the same rules. One stylesheet, one set of them.
+
+## Slice 20: fewer signs of a generated page
+- No more fading up when a page opens. The top 3 rising onto its steps is the one big movement.
+- Sentences instead of facts split by dots ("7 logged in Movies, public"), and links without arrows.
+- The front page's button says "Sign up", like the page it opens.
+- A wrong login says what to do, and no longer says that capitals in a username matter.
 
 ## Concepts to be able to explain
 - Why a custom User model has to come before the first migration.

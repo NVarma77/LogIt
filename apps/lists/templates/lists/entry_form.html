@@ -3,7 +3,7 @@
 {% block title %}{% if entry %}Edit {{ entry.item }}{% else %}Add entry{% endif %}{% endblock %}
 {% block category %}{{ list.topic.category }}{% endblock %}
 {% block content %}
-  <p><a class="muted" href="{% url 'list_detail' list.pk %}">← {{ list.topic }}</a></p>
+  <p><a class="muted" href="{% url 'list_detail' list.pk %}">Back to {{ list.topic }}</a></p>
   <h1>{% if entry %}Edit {{ entry.item }}{% else %}Add to {{ list.topic }}{% endif %}</h1>
   <form class="card" method="post">
     {% csrf_token %}

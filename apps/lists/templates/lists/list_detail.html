@@ -8,10 +8,10 @@
     <div class="about" style="--longest: {{ list.topic.name|longest_word }}; --letters: {{ list.topic.name|length }}">
       <h1>{{ list.topic }}</h1>
       <p class="facts">
-        <b>{{ list.topic.category }}</b> · {{ list.get_visibility_display|lower }} ·
-        by <a href="{% url 'profile' list.owner.username %}">{{ list.owner.display_name }} @{{ list.owner.username }}</a>
-        {% if is_owner %}· <a href="{% url 'edit_list' list.pk %}">Edit list</a>{% endif %}
+        {{ list.get_visibility_display }} list in {{ list.topic.category }} by
+        <a href="{% url 'profile' list.owner.username %}">{{ list.owner.display_name }} @{{ list.owner.username }}</a>
       </p>
+      {% if is_owner %}<p class="facts"><a href="{% url 'edit_list' list.pk %}">Edit list</a></p>{% endif %}
       {% if can_add_friend %}
         {% include "friends/buttons.html" with person=list.owner yes="Add friend" %}
       {% endif %}

@@ -572,11 +572,6 @@ textarea {
   font-size: 0.9375rem;
 }
 
-.facts b {
-  font-weight: inherit;
-  letter-spacing: inherit;
-}
-
 .list ol,
 .podium {
   --gap: 0.5rem;
@@ -1299,10 +1294,6 @@ main > .landing {
       min-height 0.4s cubic-bezier(0.2, 0, 0, 1);
   }
 
-  .split > * {
-    animation: float-up 0.8s backwards cubic-bezier(0.2, 0, 0, 1);
-  }
-
   /* Landing page. Point at something and it answers. */
   .strip {
     transition: grid-template-columns 0.5s cubic-bezier(0.2, 0, 0, 1);
@@ -1314,26 +1305,6 @@ main > .landing {
 
   .levels li {
     transition: color 0.2s;
-  }
-
-  .strip img {
-    animation: float-up 0.8s var(--wait, 0s) backwards cubic-bezier(0.2, 0, 0, 1);
-  }
-
-  .strip img:nth-child(2) {
-    --wait: 0.08s;
-  }
-
-  .strip img:nth-child(3) {
-    --wait: 0.16s;
-  }
-
-  .strip img:nth-child(4) {
-    --wait: 0.24s;
-  }
-
-  .strip img:nth-child(5) {
-    --wait: 0.32s;
   }
 
   /* These follow the scrolling, forward and back. Browsers that can't do that show the finished page. */
@@ -1417,13 +1388,6 @@ main > .landing {
 
   .podium .new ~ li:nth-child(3) div {
     animation: from-2nd 0.3s 0.35s backwards ease-out;
-  }
-}
-
-@keyframes float-up {
-  from {
-    opacity: 0;
-    translate: 0 3rem;
   }
 }
 

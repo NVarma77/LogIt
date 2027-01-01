@@ -72,7 +72,7 @@ def test_friends_only_lists_open_and_close_with_the_friendship(
     assert client.get(url).status_code == 404  # Asking isn't enough.
     add_friend(second, first)
     assert client.get(url).status_code == 200
-    assert "friends only" in client.get(url).content.decode()
+    assert "Friends only list in Food" in client.get(url).content.decode()
     assert Client().get(url).status_code == 404
     remove_friend(first, second)
     assert client.get(url).status_code == 404

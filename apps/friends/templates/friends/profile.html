@@ -5,7 +5,7 @@
     {% include "friends/avatar.html" %}
     <div>
       <h1>{{ person.display_name|default:person.username }}</h1>
-      <p class="muted">@{{ person.username }}{% if friendship.accepted_at %} · your friend{% endif %}</p>
+      <p class="muted">@{{ person.username }}{% if friendship.accepted_at %}, your friend{% endif %}</p>
     </div>
     {% if person != user and user.is_authenticated %}
       {% if not friendship %}

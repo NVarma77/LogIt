@@ -1,4 +1,5 @@
 from django import forms
+from django.contrib.auth.forms import AuthenticationForm
 
 from apps.accounts.models import User
 
@@ -15,6 +16,15 @@ class SignupForm(forms.Form):
     password = forms.CharField(
         strip=False, widget=forms.PasswordInput(attrs={"autocomplete": "new-password"})
     )
+
+
+class LoginForm(AuthenticationForm):
+    # Django's own message says usernames may be case-sensitive. Here they aren't. It can't say
+    # which of the two is wrong, or strangers could find out who has an account.
+    error_messages = {
+        **AuthenticationForm.error_messages,
+        "invalid_login": "That username and password don't match. Check both and try again.",
+    }
 
 
 class AccountForm(forms.ModelForm):  # type: ignore[type-arg]

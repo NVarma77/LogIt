@@ -2,6 +2,26 @@
 
 What Claude did, what Neel reviewed or rewrote, and what Claude got wrong. Newest first.
 
+## 2026-12-31 — Slice 20: fewer signs of a generated page
+
+**Neel decided**
+- Use existing tools for development instead of writing our own. Said yes to installing two plugins, Anthropic's
+  frontend-design and Microsoft's Playwright, and to the five changes that came out of the first one.
+
+**Claude did, and why**
+- Compared LogIt with frontend-design's list of things that make pages look generated, and changed five.
+- Used Playwright to open LogIt in Firefox and in WebKit, Safari's engine, for the first time.
+
+**Verified (real results)**
+- 175 tests passed; ruff, ruff format, mypy, `makemigrations --check` clean (in Docker). Two tests checked the old words,
+  so they were updated.
+- Before these changes: 12 pages at computer and phone size in both engines, plus signing up, making a list, and logging
+  three things. All fine. After them: the same again in both.
+- **Not checked:** a real phone.
+
+**Not reviewed yet**
+- Neel hasn't read the code.
+
 ## 2026-12-31 — Slice 19: the same look on every page
 
 **Neel decided**

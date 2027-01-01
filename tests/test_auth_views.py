@@ -7,7 +7,7 @@ from apps.accounts.services import register_user
 pytestmark = pytest.mark.django_db
 
 PASSWORD = "correct-horse-battery-staple"
-BAD_LOGIN = "Please enter a correct username and password."
+BAD_LOGIN = "That username and password don&#x27;t match."
 
 
 def signup_data(**overrides: str) -> dict[str, str]:
