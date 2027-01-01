@@ -1,6 +1,6 @@
 # 018: Loud pictures and type, color as a label
 
-Status: Accepted (2026-12-30). Changes how [017](017-real-pictures.md) uses color and pictures. Its font, greys,
+Status: Accepted (2026-12-30). [019](019-apple-style-landing-page.md) replaced the front page. Changes how [017](017-real-pictures.md) uses color and pictures. Its font, greys,
 and shapes still hold.
 
 ## Context

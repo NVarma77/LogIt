@@ -125,8 +125,7 @@ h2,
 .logo,
 .list strong,
 .podium b,
-.podium strong,
-.row h2 {
+.podium strong {
   font-stretch: 75%;
   font-weight: 800;
   letter-spacing: -0.01em;
@@ -791,125 +790,341 @@ textarea {
   text-decoration: none;
 }
 
-/* Landing page: the top 3 with posters, then a row of pictures for each of the other categories. */
+/* Landing page: after Apple's. One big picture at a time, as few words as possible, and the whole window.
+   Its font is the one the person's own device uses, so there's nothing to download. */
 
-.opening {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 2.5rem 2rem;
+body:has(.landing) {
+  background: #000;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
-.opening .about {
-  align-self: center;
+body:has(.landing) :is(nav, footer) {
+  padding-inline: max(1.25rem, 2.5vw);
 }
 
-.example {
+body:has(.landing) main {
+  padding-bottom: 0.75rem;
+}
+
+body:has(.landing) .logo,
+.landing :is(h1, h2) {
+  font-stretch: normal;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+body:has(.landing) .logo {
+  font-size: 1.375rem;
+}
+
+main > .landing:first-child {
   display: grid;
-  flex: 2 1 30rem;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
+  margin-top: 0;
+  padding-inline: 0.75rem;
 }
 
-/* All three posters are equally big. Only the steps under them differ. */
-.example .podium li {
-  --step: 8.5rem;
+.landing section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
 }
 
-.example .podium li:nth-child(2) {
+.landing h1 {
+  font-size: clamp(3.25rem, 8.5vw, 9rem);
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.landing h2 {
+  font-size: clamp(2.25rem, 3.9vw, 4.5rem);
+  line-height: 1.08;
+}
+
+.landing section > p {
+  margin-top: 0.5rem;
+  color: #a1a1a6;
+  font-size: clamp(1.125rem, 1.6vw, 1.75rem);
+  line-height: 1.3;
+}
+
+.landing .button {
+  margin-top: 1.25rem;
+  padding-inline: 1.5rem;
+  border-radius: 2rem;
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+
+.landing img {
+  display: block;
+  object-fit: cover;
+}
+
+.landing small {
+  margin-top: auto;
+  padding-top: 1rem;
+  color: #a1a1a6;
+  font-size: 0.75rem;
+}
+
+/* The headline and the pictures fill the first screen together. */
+.hero {
+  grid-column: 1 / -1;
+  min-height: calc(100svh - 3.5rem);
+  padding-top: clamp(2rem, 6vh, 5rem);
+}
+
+.strip {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 20rem;
+  margin-top: clamp(2rem, 5vh, 4rem);
+}
+
+/* Keeps the book's title in view on wide screens. */
+.strip img:first-child {
+  object-position: top;
+}
+
+/* The bowl is on the right of its picture. */
+.strip img:nth-child(2) {
+  object-position: 76%;
+}
+
+/* Cropped to fit, and never the reason the strip is tall. */
+.strip img {
+  width: 100%;
+  min-width: 0;
+  height: 0;
+  min-height: 100%;
+}
+
+.tile {
+  position: relative;
+  min-height: clamp(34rem, 46vw, 56rem);
+  padding: clamp(2.5rem, 4vw, 4.5rem) 1.25rem 1.25rem;
+  overflow: clip; /* Not hidden: that would stop the scroll animations below. */
+  background: #161617;
+}
+
+.light {
+  background: #f5f5f7;
+  color: #1d1d1f;
+}
+
+.landing .light > p {
+  color: #6e6e73;
+}
+
+/* 1st in the middle, on the tallest step, like the real one. */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 0.75rem;
+  width: min(100%, 52rem);
+  margin-top: auto;
+  padding-top: 2rem;
+}
+
+.steps li {
+  --step: 9.5rem;
+  order: 2;
+}
+
+.steps li:nth-child(2) {
   --step: 7rem;
+  order: 1;
 }
 
-.example .podium li:nth-child(3) {
-  --step: 5.5rem;
+.steps li:nth-child(3) {
+  --step: 5rem;
+  order: 3;
 }
 
-.example .podium div {
-  flex-direction: row;
+.steps img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.steps div {
+  min-height: var(--step);
   padding: 0.75rem;
+  background: #2c2c2e;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.25;
 }
 
-.example .podium b {
-  font-size: 3rem;
+.steps b {
+  display: block;
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1.1;
 }
 
-.example .podium strong {
+/* Words on top of a picture, with a shadow behind them so they stay easy to read. */
+.photo > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.photo::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(#000c, #0005 45%, #0000 60%, #000b);
+}
+
+.photo > :not(img) {
+  position: relative;
+  z-index: 2;
+}
+
+.landing .photo > :is(p, small) {
+  color: #fff;
+}
+
+.photo figure {
+  margin: auto 0 0;
   font-size: 1.125rem;
 }
 
-.row {
-  display: grid;
-  grid-template-columns: 20.6875rem 1fr;
-  gap: 1rem 2rem;
-  padding-top: 1rem;
-  border-top: 0.25rem solid var(--accent);
+.photo figure p {
+  margin-top: 0.25rem;
+  font-size: clamp(1.5rem, 2.4vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
-.row h2 {
-  font-size: 2.25rem;
-  text-wrap: balance;
+.photo .stars {
+  --accent: #fff;
+  --line: #fff6;
 }
 
-.row div {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  gap: 0.5rem;
+.photo small {
+  margin-top: 0;
 }
 
-.photos .picture {
-  aspect-ratio: 4 / 3;
+.shelf {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: 1.5rem;
+  width: min(100%, 48rem);
+  margin-block: auto;
+  padding: 2rem 1rem 1rem;
+}
+
+.shelf img {
+  flex: 1;
+  width: 0;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  box-shadow: 0 1rem 2rem #0004;
+}
+
+/* The three choices, as big as a headline. */
+.levels {
+  margin-block: auto;
+  font-size: clamp(2.5rem, 5.6vw, 6.5rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+
+.levels li:nth-child(2) {
+  color: #a1a1a6;
+}
+
+.levels li:nth-child(3) {
+  color: #7c7c80;
+}
+
+/* Only with a mouse: on a touch screen these would get stuck after a tap. */
+@media (hover: hover) and (min-width: 45.01rem) {
+  .strip:has(:nth-child(1):hover) {
+    grid-template-columns: 1.7fr 1fr 1fr 1fr 1fr;
+  }
+
+  .strip:has(:nth-child(2):hover) {
+    grid-template-columns: 1fr 1.7fr 1fr 1fr 1fr;
+  }
+
+  .strip:has(:nth-child(3):hover) {
+    grid-template-columns: 1fr 1fr 1.7fr 1fr 1fr;
+  }
+
+  .strip:has(:nth-child(4):hover) {
+    grid-template-columns: 1fr 1fr 1fr 1.7fr 1fr;
+  }
+
+  .strip:has(:nth-child(5):hover) {
+    grid-template-columns: 1fr 1fr 1fr 1fr 1.7fr;
+  }
+
+  .shelf img:hover {
+    scale: 1.08;
+  }
+
+  .levels:hover li {
+    color: #7c7c80;
+  }
+
+  .levels li:hover {
+    color: #fff;
+  }
 }
 
 @media (max-width: 45rem) {
-  .row {
-    grid-template-columns: 1fr;
+  main > .landing:first-child {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .example .podium li {
-    --step: 13rem;
+  .tile {
+    min-height: 27rem;
   }
 
-  .example .podium li:nth-child(2) {
-    --step: 11.5rem;
+  /* Five narrow slices would be unreadable: two rows instead. */
+  .strip {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: 1.3fr 1fr;
+    gap: 0.5rem;
+    min-height: 26rem;
   }
 
-  .example .podium li:nth-child(3) {
-    --step: 10rem;
+  .strip img {
+    grid-column: span 2;
   }
 
-  .example .podium div {
-    flex-direction: column;
+  .strip img:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+
+  .steps {
+    gap: 0.5rem;
+  }
+
+  .shelf {
+    gap: 0.75rem;
+    padding-inline: 0;
   }
 }
 
 .credits {
   display: grid;
   gap: 0.5rem;
-}
-
-.who {
-  display: grid;
-  gap: 1rem;
-  margin-top: 1.5rem;
-}
-
-.who dl {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: 1.5rem;
-}
-
-.who dl div {
-  padding-top: 0.625rem;
-  border-top: 1px solid var(--line);
-}
-
-.who dt {
-  font-weight: 700;
-}
-
-.who dd {
-  color: var(--muted);
 }
 
 /* Movement, unless the person's device asks for less of it. */
@@ -957,6 +1172,92 @@ textarea {
     scale: 0.97;
   }
 
+  /* Landing page. Point at something and it answers. */
+  .strip {
+    transition: grid-template-columns 0.5s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .shelf img {
+    transition: scale 0.3s;
+  }
+
+  .levels li {
+    transition: color 0.2s;
+  }
+
+  .strip img {
+    animation: float-up 0.8s var(--wait, 0s) backwards cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .strip img:nth-child(2) {
+    --wait: 0.08s;
+  }
+
+  .strip img:nth-child(3) {
+    --wait: 0.16s;
+  }
+
+  .strip img:nth-child(4) {
+    --wait: 0.24s;
+  }
+
+  .strip img:nth-child(5) {
+    --wait: 0.32s;
+  }
+
+  /* These follow the scrolling, forward and back. Browsers that can't do that show the finished page. */
+  @supports (animation-timeline: view()) {
+    .tile {
+      view-timeline: --tile;
+    }
+
+    /* :where() makes this rule weaker than the ones below, which name the movement. */
+    :where(.steps li, .photo .stars, .shelf img, .photo > img) {
+      animation: linear both;
+      animation-timeline: --tile;
+    }
+
+    /* The steps come up in order: 3rd, 2nd, and 1st last. */
+    .steps li {
+      animation-name: step-up;
+      animation-range: entry 75% entry 100%;
+    }
+
+    .steps li:nth-child(2) {
+      animation-range: entry 60% entry 85%;
+    }
+
+    .steps li:nth-child(3) {
+      animation-range: entry 45% entry 70%;
+    }
+
+    .photo > img {
+      animation-name: zoom-out;
+      animation-range: cover;
+    }
+
+    .photo .stars {
+      animation-name: fill;
+      animation-range: entry 70% entry 100%;
+    }
+
+    /* One pile of books that spreads out. */
+    .shelf img {
+      animation-name: spread;
+      animation-range: entry 45% entry 100%;
+    }
+
+    .shelf img:first-child {
+      --from: calc(100% + 1.5rem);
+      --tilt: -8deg;
+    }
+
+    .shelf img:last-child {
+      --from: calc(-100% - 1.5rem);
+      --tilt: 8deg;
+    }
+  }
+
   button[aria-busy]::after {
     animation: turn 0.8s linear infinite;
   }
@@ -985,6 +1286,42 @@ textarea {
 
   .podium .new ~ li:nth-child(3) div {
     animation: from-2nd 0.3s 0.35s backwards ease-out;
+  }
+}
+
+@keyframes float-up {
+  from {
+    opacity: 0;
+    translate: 0 3rem;
+  }
+}
+
+@keyframes step-up {
+  from {
+    opacity: 0;
+    translate: 0 60%;
+  }
+}
+
+@keyframes zoom-out {
+  from {
+    scale: 1.3;
+  }
+}
+
+@keyframes fill {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes spread {
+  from {
+    translate: var(--from, 0);
+    rotate: var(--tilt, 0deg);
   }
 }
 

@@ -2,6 +2,32 @@
 
 What Claude did, what Neel reviewed or rewrote, and what Claude got wrong. Newest first.
 
+## 2026-12-31 — Slice 17: a landing page after Apple's
+
+**Neel decided**
+- The font seemed AI generated, there was too much text, and it was too much about movies. Use the whole
+  computer screen, take after Apple, and make the sections move a little.
+- Saw pictures of the new page, had the preview to try, and said yes to going live.
+
+**Claude did, and why**
+- Looked at Apple's front page first: one headline, one line, one big picture per section. ADR 019.
+- Used each device's own font. Apple's can't be served from other sites.
+- One picture per category on the first screen. Three new ones (mahjong, miso ramen, pho), credited.
+- Scroll and mouse effects in CSS, with no JavaScript.
+
+**Verified (real results)**
+- 175 tests passed; ruff, ruff format, mypy, `makemigrations --check` clean (in Docker).
+- In Chrome, the front page at 320, 375, 768, 1280, 1440, and 1920 px: no sideways scrolling.
+- Contrast measured on 30 page views: fine. Text on top of the Yosemite photo was only checked by eye.
+- Looked at frames of the scroll effects, and of two of the three mouse effects, at 1440 px.
+- **Not checked:** a real phone, Firefox, Safari, Windows, the book mouse effect, movement on a phone.
+
+**Claude got wrong**
+- The scroll effects didn't run at first: a more specific rule switched them off. Frames showed it, tests didn't.
+
+**Not reviewed yet**
+- Neel hasn't read the code.
+
 ## 2026-12-30 — Slice 16: a calmer look
 
 **Neel decided**

@@ -29,6 +29,7 @@ resets, is on hold for now. Phase 2 has its eval and trigram baseline, and waits
 | 14 | 2026-12-28 | A landing page for visitors | |
 | 15 | 2026-12-29 | Real pictures on the front page, hard type, full-strength color | [017](decisions/017-real-pictures.md) |
 | 16 | 2026-12-30 | A calmer look: color as a label, tidy pictures | [018](decisions/018-color-as-a-label.md) |
+| 17 | 2026-12-31 | A landing page after Apple's: few words, big pictures, movement | [019](decisions/019-apple-style-landing-page.md) |
 
 Tests: 175, all passing. CI runs ruff, ruff format, mypy (strict), `makemigrations --check`, pytest.
 
@@ -175,6 +176,11 @@ Tests: 175, all passing. CI runs ruff, ruff format, mypy (strict), `makemigratio
 - The grey tiles are gone. A list's card is its name and top 3, and the podium is big numbers and names.
 - The front page has 13 pictures instead of 25, in rows that line up.
 - "Log something" opens its own page. An empty list still shows the form.
+
+## Slice 17: a landing page after Apple's
+- "Rate anything." and five pictures, one per category, fill the first screen. Four big tiles follow.
+- About 70 words instead of 220, in the font each person's device already uses.
+- Sections move with the scrolling or answer the mouse. CSS only, and off for people who want less motion.
 
 ## Concepts to be able to explain
 - Why a custom User model has to come before the first migration.

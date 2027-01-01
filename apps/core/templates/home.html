@@ -1,106 +1,64 @@
 {% extends "base.html" %}
 {% load ratings static %}
-{% block title %}Rate and remember everything{% endblock %}
+{% block title %}Rate anything{% endblock %}
 {% block content %}
   {# Every picture here is free to use in the United States, even to advertise LogIt: see credits.html. #}
-  <div class="opening" data-category="Movies">
-    <div class="about" style="--longest: 7; --letters: 58">
-      <h1>Keep score of every movie you watched through your fingers.</h1>
-      <p>LogIt is where you rate and remember what you watch, eat, read, play, and visit. Make a list for anything you're into and see what makes your top 3.</p>
-      <p><a class="button" href="{% url 'signup' %}">Start your first list</a></p>
-    </div>
-    <div class="example">
-      <p class="facts"><b>An example top 3</b></p>
-      <ol class="podium">
-        <li>
-          <img class="picture" src="{% static 'core/landing/the-phantom-of-the-opera.webp' %}" width="440" height="697" alt="">
-          <div><b>1</b><p><strong>The Phantom of the Opera</strong> {{ 5|stars }}</p></div>
-        </li>
-        <li>
-          <img class="picture" src="{% static 'core/landing/the-cat-and-the-canary.webp' %}" width="440" height="691" alt="">
-          <div><b>2</b><p><strong>The Cat and the Canary</strong> {{ 4|stars }}</p></div>
-        </li>
-        <li>
-          <img class="picture" src="{% static 'core/landing/dr-jekyll-and-mr-hyde.webp' %}" width="440" height="690" alt="">
-          <div><b>3</b><p><strong>Dr. Jekyll and Mr. Hyde</strong> {{ 3|stars }}</p></div>
-        </li>
-      </ol>
-    </div>
-  </div>
-
-  <section class="row photos" data-category="Food">
-    <h2>Every bowl of noodles worth the line.</h2>
-    <div>
-      <img class="picture" src="{% static 'core/landing/ramen-with-egg.webp' %}" width="674" height="448" alt="" loading="lazy">
-      <img class="picture" src="{% static 'core/landing/laksa.webp' %}" width="595" height="448" alt="" loading="lazy">
-    </div>
-  </section>
-  <section class="row" data-category="Books">
-    <h2>Every novel you stayed up too late for.</h2>
-    <div>
-      <img class="picture" src="{% static 'core/landing/the-maltese-falcon.webp' %}" width="307" height="448" alt="" loading="lazy">
-      <img class="picture" src="{% static 'core/landing/the-great-gatsby.webp' %}" width="316" height="448" alt="" loading="lazy">
-      <img class="picture" src="{% static 'core/landing/the-hound-of-the-baskervilles.webp' %}" width="285" height="448" alt="" loading="lazy">
-      <img class="picture" src="{% static 'core/landing/treasure-island.webp' %}" width="312" height="448" alt="" loading="lazy">
-    </div>
-  </section>
-  <section class="row photos" data-category="Places">
-    <h2>Every park that wrecked your knees.</h2>
-    <div>
-      <img class="picture" src="{% static 'core/landing/yosemite.webp' %}" width="672" height="448" alt="" loading="lazy">
-      <img class="picture" src="{% static 'core/landing/zion-at-sunset.webp' %}" width="597" height="448" alt="" loading="lazy">
-    </div>
-  </section>
-  <section class="row photos" data-category="Games">
-    <h2>Every board game you'll win next time.</h2>
-    <div>
-      <img class="picture" src="{% static 'core/landing/chess.webp' %}" width="796" height="448" alt="" loading="lazy">
-      <img class="picture" src="{% static 'core/landing/dice.webp' %}" width="500" height="431" alt="" loading="lazy">
-    </div>
-  </section>
-
-  {# Made up, but built from the same parts as a real list. #}
-  <div class="columns" data-category="Movies">
-    <section>
-      <h2>Write down what you thought</h2>
-      <h3>Example · October 2026</h3>
-      <ol class="diary">
-        <li>
-          <time datetime="2026-10-31"><b>31</b> Sat</time>
-          <div><strong>The Phantom of the Opera</strong> {{ 5|stars }}<p>I knew the unmasking was coming. I still jumped.</p></div>
-        </li>
-        <li>
-          <time datetime="2026-10-24"><b>24</b> Sat</time>
-          <div><strong>The Cat and the Canary</strong> {{ 4|stars }}<p>Everyone in this house needs to stop opening doors.</p></div>
-        </li>
-        <li>
-          <time datetime="2026-10-10"><b>10</b> Sat</time>
-          <div><strong>Dr. Jekyll and Mr. Hyde</strong> {{ 3|stars }}<p>There were two of these in 1920. This is the other one.</p></div>
-        </li>
-      </ol>
+  <div class="landing">
+    <section class="hero">
+      <h1>Rate anything.</h1>
+      <p>Books. Food. Games. Movies. Places.</p>
+      <a class="button" href="{% url 'signup' %}">Get started</a>
+      {# In the same order as the line above. #}
+      <div class="strip">
+        <img src="{% static 'core/landing/the-hound-of-the-baskervilles.webp' %}" width="500" height="787" alt="">
+        <img src="{% static 'core/landing/miso-ramen.webp' %}" width="960" height="720" alt="">
+        <img src="{% static 'core/landing/mahjong.webp' %}" width="960" height="541" alt="">
+        <img src="{% static 'core/landing/dr-jekyll-and-mr-hyde.webp' %}" width="500" height="784" alt="">
+        <img src="{% static 'core/landing/zion-at-sunset.webp' %}" width="960" height="720" alt="">
+      </div>
     </section>
-    <section>
-      <h2>Keep what to try next</h2>
-      <h3>Example</h3>
-      <ul class="queue">
-        <li><strong>The Lost World</strong></li>
-        <li><strong>The Last Warning</strong></li>
-        <li><strong>London After Midnight</strong></li>
+
+    {# The examples are made up, and say so. #}
+    <section class="tile" data-category="Food">
+      <h2>See your top 3.</h2>
+      <p>Your best ratings rise to the top.</p>
+      <ol class="steps">
+        <li><img src="{% static 'core/landing/ramen-with-egg.webp' %}" width="960" height="638" alt="" loading="lazy"><div><b>1</b> Ramen</div></li>
+        <li><img src="{% static 'core/landing/laksa.webp' %}" width="960" height="723" alt="" loading="lazy"><div><b>2</b> Laksa</div></li>
+        <li><img src="{% static 'core/landing/pho.webp' %}" width="960" height="723" alt="" loading="lazy"><div><b>3</b> Pho</div></li>
+      </ol>
+      <small>Example list</small>
+    </section>
+
+    <section class="tile photo" data-category="Places">
+      <img src="{% static 'core/landing/yosemite.webp' %}" width="960" height="640" alt="" loading="lazy">
+      <h2>Remember why.</h2>
+      <p>Add a few words to any rating.</p>
+      <figure>
+        <figcaption>Yosemite Valley {{ 5|stars }}</figcaption>
+        <p>Knees gone. Worth it.</p>
+      </figure>
+      <small>Example review</small>
+    </section>
+
+    <section class="tile light" data-category="Books">
+      <h2>Save it for later.</h2>
+      <p>Keep a to-try list next to your ratings.</p>
+      <div class="shelf">
+        <img src="{% static 'core/landing/the-maltese-falcon.webp' %}" width="500" height="729" alt="" loading="lazy">
+        <img src="{% static 'core/landing/the-great-gatsby.webp' %}" width="500" height="709" alt="" loading="lazy">
+        <img src="{% static 'core/landing/treasure-island.webp' %}" width="500" height="719" alt="" loading="lazy">
+      </div>
+    </section>
+
+    <section class="tile">
+      <h2>Share it. Or don’t.</h2>
+      <p>You choose for every list.</p>
+      <ul class="levels">
+        <li>Private</li>
+        <li>Friends only</li>
+        <li>Public</li>
       </ul>
     </section>
   </div>
-
-  <section class="who">
-    <h2>You decide who sees each list</h2>
-    <dl>
-      <div><dt>Private</dt><dd>Only you. Every new list starts here.</dd></div>
-      <div><dt>Friends only</dt><dd>You and the friends you've added. They have to say yes first.</dd></div>
-      <div><dt>Public</dt><dd>Anyone with the link, and everyone who visits your profile.</dd></div>
-    </dl>
-  </section>
-
-  <section class="who">
-    <h2>What's the last thing you loved?</h2>
-    <p><a class="button" href="{% url 'signup' %}">Sign up and log it</a></p>
-  </section>
 {% endblock %}

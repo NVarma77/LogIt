@@ -245,9 +245,9 @@ def test_site_root_shows_visitors_the_landing_page(client: Client) -> None:
     response = client.get("/")
     assert response.status_code == 200
     page = response.content.decode()
-    assert "Start your first list" in page
-    # Nothing made up without saying so: the top 3, the diary, and the list of things to try.
-    assert re.findall(r">(An example|Example)", page) == ["An example", "Example", "Example"]
+    assert "Rate anything." in page
+    # Nothing made up without saying so: the top 3 and the review.
+    assert re.findall(r"<small>(Example \w+)", page) == ["Example list", "Example review"]
     assert 'href="/signup/"' in page
     assert 'href="/login/"' in page
 
