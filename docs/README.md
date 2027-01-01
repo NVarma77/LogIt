@@ -2,7 +2,7 @@
 
 A record of everything built in LogIt so far: what each slice did, the decisions behind it, and
 the concepts it touched. The product plan is the [main README](../README.md); full reasoning is
-in [decisions/](decisions/); the step-by-step record (including mistakes) is [ai-log.md](ai-log.md).
+in [decisions/](decisions/).
 
 Status (2026-12-30): Phase 1 done and [live](https://logit-jmv1.onrender.com/). The to-try queue, the account
 page, fixing names, friends, friends-only lists, a new look, and a landing page are built. The last of the basics, password
@@ -241,7 +241,7 @@ Tests: 175, all passing. CI runs ruff, ruff format, mypy (strict), `makemigratio
 - Twelve-factor config, structured logging, request IDs, log injection.
 - Multi-stage Docker builds, deploy-after-CI, free-plan tradeoffs (sleeping services, limits).
 
-## Mistakes worth remembering (details in the AI log)
+## Mistakes worth remembering
 - Subscripted Django generics (`ModelForm[Entry]`) crash at runtime without `django-stubs-ext`.
 - Field validators run before `Model.clean()`, so normalizing input in `clean()` comes too late.
 - `Form(request.POST or None)` never saves a form submitted empty (an unticked only checkbox).

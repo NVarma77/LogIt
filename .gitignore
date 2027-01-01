@@ -10,3 +10,4 @@ staticfiles/
 .neon
 .env.local
 docs/notes/ideas.md
+docs/ai-log.md

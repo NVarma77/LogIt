@@ -151,8 +151,7 @@ After that, every push to `main` deploys once CI passes. Free-plan limits:
 Checks CI runs on every push: `ruff check .`, `ruff format --check .`, `mypy .`,
 `python manage.py makemigrations --check --dry-run`, `pytest`.
 
-Design decisions live in [docs/decisions/](docs/decisions/); the AI-assistance log is
-[docs/ai-log.md](docs/ai-log.md).
+Design decisions live in [docs/decisions/](docs/decisions/).
 
 
 ## Open Questions
