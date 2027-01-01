@@ -76,7 +76,7 @@ Done when: you can log real things for a week without friction.
 
 ### Now: finish the basics
 - [x] Account page: edit your details, change your password, delete your account
-- [ ] Reset a forgotten password by email
+- [x] Reset a forgotten password by email
 - [x] Fix a name: an entry's item or a list's topic
 - [x] Friends: profiles, find people, add and remove friends
 - [x] Lists that only friends can see
@@ -144,6 +144,9 @@ is Neon's free Postgres.
 
 1. Neon: create a project (Postgres 18, AWS US East 2 / Ohio, to match `render.yaml`) and copy its connection string with pooling turned off.
 2. Render: New > Blueprint > pick this repo > paste the Neon string as `DATABASE_URL` > Apply.
+
+3. Password resets: create a free Brevo account, verify a sender address, and add `BREVO_API_KEY` and `EMAIL_FROM` to the
+   service's environment in Render. Until then, those pages are hidden.
 
 After that, every push to `main` deploys once CI passes. Free-plan limits:
 [docs/decisions/007-deploy-render.md](docs/decisions/007-deploy-render.md).

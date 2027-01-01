@@ -83,6 +83,20 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
+PASSWORD_RESET_TIMEOUT = 60 * 60  # A link for a new password works for an hour.
+
+# Email. Without a key, local development prints it in the terminal, and a live site hides the pages
+# that need it.
+BREVO_API_KEY = env.str("BREVO_API_KEY", default="")
+CAN_SEND_EMAIL = bool(BREVO_API_KEY) or DEBUG
+if BREVO_API_KEY:
+    EMAIL_BACKEND = "apps.core.email.BrevoBackend"
+    DEFAULT_FROM_EMAIL = env.str(
+        "EMAIL_FROM"
+    )  # No default: Brevo only sends from a verified address.
+elif DEBUG:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
 TIME_ZONE = "UTC"
 
 STATIC_URL = "static/"

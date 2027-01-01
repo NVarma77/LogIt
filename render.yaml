@@ -23,3 +23,8 @@ services:
         sync: false
       - key: DJANGO_SECRET_KEY
         generateValue: true
+      # For password resets. Set both in Render's dashboard. Without the key, those pages are hidden.
+      - key: BREVO_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false

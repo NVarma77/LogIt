@@ -10,6 +10,8 @@ Render, with its database on Neon.
 - Usernames are unique ignoring capitals but shown as typed. The database enforces it, not only the code.
 - User IDs are UUIDs, so they don't give away how many people have signed up.
 - A new email needs the current password, and a new password logs out every other device.
+- A forgotten password is reset with an emailed link that works once, for an hour. Emails go through Brevo's web API,
+  and the pages are hidden on a live site without a key for it.
 - Deleting an account removes its lists and everything on them. Topics and items stay for other people.
 
 ## Lists, topics, and items
@@ -65,6 +67,7 @@ Spelling can't match meaning, such as "cafes" and "Coffee Shops". That's what em
 
 | Date | What changed | Decisions |
 |---|---|---|
+| 2026-12-31 | Reset a forgotten password by email | [021](decisions/021-password-resets.md) |
 | 2026-12-31 | Clearer words and less movement |  |
 | 2026-12-31 | The same look on every page | [020](decisions/020-one-look-everywhere.md) |
 | 2026-12-31 | Log in, Sign up, and My lists in the front page's style | [019](decisions/019-apple-style-landing-page.md) |

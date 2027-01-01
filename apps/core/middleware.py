@@ -26,7 +26,9 @@ class RequestIDMiddleware:
 
         response = self.get_response(request)
         response["X-Request-ID"] = request_id
-        logger.info(
-            "request", method=request.method, path=request.path, status=response.status_code
-        )
+        path = request.path
+        # The token in a password reset link is as good as a password, so it stays out of the logs.
+        if request.resolver_match and (token := request.resolver_match.kwargs.get("token")):
+            path = path.replace(token, "***")
+        logger.info("request", method=request.method, path=path, status=response.status_code)
         return response

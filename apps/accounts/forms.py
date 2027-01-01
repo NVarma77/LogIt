@@ -1,5 +1,8 @@
+from collections.abc import Iterator
+
 from django import forms
-from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm
+from django.core.cache import cache
 
 from apps.accounts.models import User
 
@@ -25,6 +28,15 @@ class LoginForm(AuthenticationForm):
         **AuthenticationForm.error_messages,
         "invalid_login": "That username and password don't match. Check both and try again.",
     }
+
+
+class ForgotPasswordForm(PasswordResetForm):
+    def get_users(self, email: str) -> Iterator[User]:
+        """At most one email every 5 minutes, so nobody can flood someone else's inbox."""
+        for user in super().get_users(email):
+            # add() is False when the key is already there. Each server process keeps its own.
+            if cache.add(f"password-reset:{user.pk}", True, timeout=5 * 60):
+                yield user
 
 
 class AccountForm(forms.ModelForm):  # type: ignore[type-arg]

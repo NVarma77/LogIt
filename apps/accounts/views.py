@@ -1,14 +1,30 @@
+from typing import Any
+
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.views import PasswordChangeView
+from django.contrib.auth.views import (
+    LoginView,
+    PasswordChangeView,
+    PasswordResetConfirmView,
+    PasswordResetDoneView,
+    PasswordResetView,
+)
 from django.contrib.messages.views import SuccessMessageMixin
 from django.core.exceptions import ValidationError
-from django.http import HttpRequest, HttpResponse
+from django.http import Http404, HttpRequest, HttpResponse
+from django.http.response import HttpResponseBase
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 
-from apps.accounts.forms import AccountForm, DeleteAccountForm, SignupForm
+from apps.accounts.forms import (
+    AccountForm,
+    DeleteAccountForm,
+    ForgotPasswordForm,
+    LoginForm,
+    SignupForm,
+)
 from apps.accounts.requests import AuthenticatedRequest
 from apps.accounts.services import register_user
 
@@ -25,6 +41,38 @@ def signup(request: HttpRequest) -> HttpResponse:
             login(request, user)
             return redirect("my_lists")
     return render(request, "accounts/signup.html", {"form": form})
+
+
+class Login(LoginView):
+    authentication_form = LoginForm
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        return super().get_context_data(can_send_email=settings.CAN_SEND_EMAIL, **kwargs)
+
+
+class ForgotPassword(PasswordResetView):
+    """Django's own views make the link, check it, and let it work only once."""
+
+    form_class = ForgotPasswordForm
+    template_name = "accounts/forgot_password.html"
+    email_template_name = "accounts/reset_password_email.txt"
+    subject_template_name = "accounts/reset_password_subject.txt"
+    success_url = reverse_lazy("forgot_password_sent")
+
+    def dispatch(self, *args: Any, **kwargs: Any) -> HttpResponseBase:
+        if not settings.CAN_SEND_EMAIL:
+            raise Http404
+        return super().dispatch(*args, **kwargs)
+
+
+class ForgotPasswordSent(PasswordResetDoneView):
+    template_name = "accounts/forgot_password_sent.html"
+
+
+class ResetPassword(SuccessMessageMixin, PasswordResetConfirmView):  # type: ignore[type-arg]
+    template_name = "accounts/reset_password.html"
+    success_url = reverse_lazy("login")
+    success_message = "Password changed. Log in with your new one."
 
 
 @login_required
