@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Account{% endblock %}
 {% block content %}
-  <div class="title">
+  <div class="person">
     {% include "friends/avatar.html" with person=user %}
     <h1>{{ user.username }}</h1>
   </div>

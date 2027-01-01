@@ -2,6 +2,26 @@
 
 What Claude did, what Neel reviewed or rewrote, and what Claude got wrong. Newest first.
 
+## 2026-12-31 — Slice 19: the same look on every page
+
+**Neel decided**
+- The rest of the site should match the new pages.
+
+**Claude did, and why**
+- Rewrote most of the stylesheet into one set of rules instead of keeping two. ADR 020.
+- Kept the top 3 rising onto its steps, and a list's tile growing into its page.
+
+**Verified (real results)**
+- 175 tests passed; ruff, ruff format, mypy, `makemigrations --check` clean (in Docker).
+- In Chrome, every page at 375 and 1440 px, and the main ones at 320, 768, and 1920: no sideways scrolling, and
+  every button and text box is at least 44px tall. Also very long names, one entry, and none.
+- Contrast measured on 30 page views: fine.
+- Looked at frames of both animations.
+- **Not checked:** a real phone, Firefox, Safari.
+
+**Not reviewed yet**
+- Neel hasn't read the code.
+
 ## 2026-12-31 — Slice 18: Log in, Sign up, and My lists
 
 **Neel decided**

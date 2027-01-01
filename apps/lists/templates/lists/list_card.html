@@ -1,5 +1,5 @@
 <li>
-  {# The band on the list's own page has the same name, so the browser turns one into the other. #}
+  {# The top of the list's own page has the same name, so the browser turns one into the other. #}
   <a class="list" data-category="{{ list.topic.category }}" href="{% url 'list_detail' list.pk %}" style="view-transition-name: list-{{ list.pk }}">
     <strong>{{ list.topic }}</strong>
     <span class="facts"><b>{{ list.topic.category }}</b> · {{ list.entry_count }} logged · {{ list.get_visibility_display|lower }}</span>

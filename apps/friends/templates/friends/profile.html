@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% block title %}{{ person.username }}{% endblock %}
 {% block content %}
-  <div class="title">
+  <div class="person">
     {% include "friends/avatar.html" %}
-    <div class="name">
+    <div>
       <h1>{{ person.display_name|default:person.username }}</h1>
       <p class="muted">@{{ person.username }}{% if friendship.accepted_at %} · your friend{% endif %}</p>
     </div>
@@ -23,7 +23,6 @@
     <p class="muted">This is your profile. Other people only see the lists you share with them.</p>
   {% endif %}
 
-  <h2>Lists</h2>
   <ul class="lists">
     {% for list in lists %}
       {% include "lists/list_card.html" %}

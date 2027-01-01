@@ -31,6 +31,7 @@ resets, is on hold for now. Phase 2 has its eval and trigram baseline, and waits
 | 16 | 2026-12-30 | A calmer look: color as a label, tidy pictures | [018](decisions/018-color-as-a-label.md) |
 | 17 | 2026-12-31 | A landing page after Apple's: few words, big pictures, movement | [019](decisions/019-apple-style-landing-page.md) |
 | 18 | 2026-12-31 | Log in, Sign up, and My lists in the front page's style | [019](decisions/019-apple-style-landing-page.md) |
+| 19 | 2026-12-31 | The same look on every page | [020](decisions/020-one-look-everywhere.md) |
 
 Tests: 175, all passing. CI runs ruff, ruff format, mypy (strict), `makemigrations --check`, pytest.
 
@@ -187,6 +188,11 @@ Tests: 175, all passing. CI runs ruff, ruff format, mypy (strict), `makemigratio
 - Log in and Sign up: a picture on one half, the form on the other, and a link from each to the other.
 - My lists: a big tile for each list, with its top 3 on steps. Only the 1st step has the category's color.
 - Sign-up fields say what they're for, so password managers can fill them in and suggest a password.
+
+## Slice 19: the same look on every page
+- A list's page is its tile from My lists, grown to the whole window, with the diary and to-try tiles below.
+- The colored band and the Archivo font are gone. 1st place has the color.
+- Friends, profiles, the account page, and every form use the same rules. One stylesheet, one set of them.
 
 ## Concepts to be able to explain
 - Why a custom User model has to come before the first migration.

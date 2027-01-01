@@ -1,6 +1,6 @@
 # 019: A landing page after Apple's
 
-Status: Accepted (2026-12-31). Replaces the front page from [017](017-real-pictures.md) and
+Status: Accepted (2026-12-31). [020](020-one-look-everywhere.md) took it to every page. Replaces the front page from [017](017-real-pictures.md) and
 [018](018-color-as-a-label.md). Later that day, Log in, Sign up,
 and My lists got the same style.
 

@@ -1,28 +1,21 @@
 /* LogIt's only stylesheet: hand-written and dark only (ADR 009).
 
-   The rules that keep every page looking like the same app (ADR 017):
-   - Pictures and type are loud. Color is a label: it only means a category, and only a list's own page has
-     a big area of it.
-   - Everything else is plain grey, without a tint, so it doesn't change how pictures look.
-   - Different things have different shapes: pictures keep their own, buttons are blocks, people are round.
-   - Titles, list names, and the top 3 are heavy and narrow. Everything else is small and plain.
+   The rules that keep every page looking like the same app (ADR 020):
+   - One big thing per screen, few words, and the whole window.
+   - The font is the one the person's own device uses. Big and tight for titles, plain for the rest.
+   - Everything is black and grey, so pictures and the category colors stand out. Color means a category, and
+     there's only one spot of it per list: 1st place.
+   - Lists stand on tiles, buttons are pills, people are round.
    - Space is a multiple of 0.25rem (4px). */
-
-@font-face {
-  font-family: Archivo;
-  src: url("archivo.woff2") format("woff2");
-  font-weight: 400 900; /* One variable font file covers every weight and width. */
-  font-stretch: 62% 125%;
-  font-display: swap;
-}
 
 :root {
   color-scheme: dark; /* Dark date pickers and scrollbars. */
-  --page: #1b1b1b;
-  --raised: #2a2a2a;
-  --line: #474747;
+  --page: #000;
+  --raised: #161617; /* Tiles. */
+  --step-color: #2c2c2e; /* Things on a tile. */
+  --line: #48484a;
   --field-line: #858585; /* Brighter, so form fields are easy to find. */
-  --muted: #b3b3b3;
+  --muted: #a1a1a6;
   --text: #f7f7f7;
   --error: #ff7a66;
   --accent: var(--text); /* Pages without a category have no color of their own. */
@@ -72,33 +65,40 @@ body {
   margin: 0;
   background: var(--page);
   color: var(--text);
-  font: 0.9375rem/1.45 Archivo, system-ui, sans-serif;
+  font: 1rem/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   overflow-wrap: anywhere; /* Long names wrap instead of stretching the page. */
 }
 
-/* Three columns: the page itself in the middle, and what's left on both sides. Bands take all three. */
+/* Tiles and pictures take the whole window. Text and forms on their own stay a comfortable width. */
 main {
   display: grid;
-  grid-template-columns: minmax(1.25rem, 1fr) minmax(0, 62rem) minmax(1.25rem, 1fr);
+  grid-template-columns: 0.75rem minmax(0, 1fr) 0.75rem;
   flex: 1;
   align-content: start;
-  row-gap: 1.5rem;
-  padding-bottom: 4rem;
+  row-gap: 1.25rem;
+  padding-bottom: 0.75rem;
 }
 
 main > * {
   grid-column: 2;
 }
 
-main > :first-child:not(.band, .message) {
-  margin-top: 2rem;
+main > :is(h1, h2, p, form, .people, .person, .credits) {
+  width: min(100%, 40rem);
+  margin-inline: auto;
 }
 
-.band,
-.message,
-nav {
-  grid-column: 1 / -1;
-  padding-inline: max(1.25rem, 50% - 31rem); /* Lines up with the middle column. */
+main > :is(h1, p:not(.message)) {
+  text-align: center;
+}
+
+main > :is(h1, p, .person):not(.message):first-child {
+  margin-top: clamp(2rem, 5vw, 4.5rem);
+}
+
+nav,
+footer {
+  padding-inline: max(1.25rem, 2.5vw);
 }
 
 h1,
@@ -119,30 +119,33 @@ dd {
   text-wrap: pretty; /* No single word left over on the last line. */
 }
 
-/* Names and numbers: the same font as everything else, squeezed and heavy. */
 h1,
 h2,
 .logo,
 .list strong,
+.list b,
 .podium b,
 .podium strong {
-  font-stretch: 75%;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  line-height: 0.95;
+  font-weight: 600;
+  letter-spacing: -0.03em;
 }
 
 h1 {
-  font-size: clamp(2.5rem, 9vw, 3.75rem);
+  font-size: clamp(2.75rem, 5.5vw, 5.5rem);
+  letter-spacing: -0.045em;
+  line-height: 1.02;
   text-wrap: balance;
 }
 
 h2 {
-  font-size: 1.75rem;
+  font-size: 2rem;
+  line-height: 1.1;
 }
 
 h3 {
   color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 500;
 }
 
 a {
@@ -166,12 +169,11 @@ nav {
   align-items: center;
   gap: 1.25rem;
   min-height: 3.5rem;
-  background: #000;
 }
 
 nav a {
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
 }
 
@@ -184,8 +186,8 @@ nav a[aria-current] {
 
 nav .logo {
   margin-right: auto; /* Pushes everything else to the right. */
-  font-size: 1.75rem;
-  font-weight: 900;
+  font-size: 1.375rem;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -193,37 +195,12 @@ footer {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1.25rem;
-  padding: 1.5rem max(1.25rem, 50% - 31rem);
-  background: #000;
+  padding-block: 1.5rem;
   color: var(--muted);
   font-size: 0.8125rem;
 }
 
 /* Building blocks */
-
-/* The top of a list's own page: a field of its color, with everything on it in black. */
-.band {
-  padding-block: 1.75rem 1.5rem;
-  background: var(--accent);
-  color: #000;
-}
-
-.band :focus-visible {
-  outline-color: #000;
-}
-
-.facts {
-  font-size: 0.8125rem;
-}
-
-/* Small capitals, for what kind of thing something is and when it happened. */
-.facts b,
-h3 {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
 
 button,
 .button {
@@ -231,13 +208,13 @@ button,
   align-items: center;
   justify-content: center;
   min-height: 2.75rem; /* 44px: easy to tap. */
-  padding: 0.5rem 1rem;
+  padding: 0.5rem 1.5rem;
   border: 0;
-  border-radius: 3px;
+  border-radius: 2rem;
   background: var(--text);
   color: #000;
   font: inherit;
-  font-weight: 700;
+  font-weight: 500;
   text-decoration: none;
   cursor: pointer;
 }
@@ -248,12 +225,7 @@ button:hover,
 }
 
 .quiet {
-  background: var(--raised);
-  color: var(--text);
-}
-
-.band :is(button, .button) {
-  background: #000;
+  background: var(--step-color);
   color: var(--text);
 }
 
@@ -274,24 +246,24 @@ button[aria-busy]::after {
   border-radius: 50%;
 }
 
-:is(.quiet, .band button)[aria-busy]::after {
+.quiet[aria-busy]::after {
   border-color: var(--text) transparent var(--text) var(--text);
 }
 
-.message {
-  padding-block: 0.625rem;
+main > .message {
+  grid-column: 1 / -1;
+  width: 100%;
+  padding: 0.625rem 1.25rem;
   background: var(--text);
   color: #000;
-  font-weight: 700;
-}
-
-.message + .band {
-  margin-top: -1.5rem; /* No gap between the two. */
+  font-weight: 600;
+  text-align: center;
 }
 
 .choices {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 0.5rem;
 }
 
@@ -303,26 +275,21 @@ button[aria-busy]::after {
   height: 2.25rem;
   border-radius: 50%;
   background: var(--line);
-  font-weight: 700;
+  font-weight: 600;
 }
 
-/* A heading, or a name, with something next to it. */
-.title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+/* The top of a profile and of your account. */
+.person {
+  display: grid;
+  justify-items: center;
   gap: 1rem;
+  text-align: center;
 }
 
-.title > h1,
-.title > .name {
-  flex: 1 1 12rem; /* Buttons sit to the right or, when that leaves under 12rem, below. */
-}
-
-.title .avatar {
-  width: 4.5rem;
-  height: 4.5rem;
-  font-size: 1.75rem;
+.person .avatar {
+  width: 6rem;
+  height: 6rem;
+  font-size: 2.5rem;
 }
 
 /* A star, cut out of a block of color. Five in a row, with only the rating's share lit. */
@@ -340,31 +307,21 @@ button[aria-busy]::after {
   vertical-align: -0.125em;
 }
 
-/* Pictures. Every row has one shape, so the edges line up. */
-
-.picture {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 2px;
-  aspect-ratio: 2 / 3;
-  background: var(--raised); /* While it loads. */
-  object-fit: cover;
-}
-
 /* Forms */
 
 form.card {
   display: grid;
-  gap: 1.25rem;
-  max-width: 40rem;
-  padding: 1.25rem;
-  border-top: 0.25rem solid var(--accent);
+  gap: 1.5rem;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
   background: var(--raised);
 }
 
 form.card > button {
   justify-self: start;
+}
+
+main > form:not(.card, .quick-add) {
+  text-align: center;
 }
 
 fieldset {
@@ -379,18 +336,18 @@ legend {
 
 label,
 legend {
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: 0.9375rem;
+  font-weight: 500;
 }
 
 input,
 textarea {
   width: 100%;
-  min-height: 2.75rem;
-  margin-top: 0.25rem;
-  padding: 0.5rem 0.75rem;
+  min-height: 3rem;
+  margin-top: 0.375rem;
+  padding: 0.5rem 0.875rem;
   border: 1px solid var(--field-line);
-  border-radius: 0;
+  border-radius: 0.75rem;
   background: #000;
   color: inherit;
   font: inherit;
@@ -398,7 +355,7 @@ textarea {
 }
 
 textarea {
-  height: 5rem;
+  height: 6rem;
   resize: vertical;
 }
 
@@ -409,7 +366,7 @@ textarea {
 
 .errorlist {
   color: var(--error);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 [aria-invalid] {
@@ -474,16 +431,14 @@ textarea {
 
 #id_category label,
 #id_visibility label {
-  padding: 0.625rem 1rem;
+  padding: 0.625rem 1.125rem;
+  border: 1px solid var(--field-line);
+  border-radius: 2rem;
   background: #000;
 }
 
 #id_category label {
-  border-top: 0.25rem solid var(--accent);
-}
-
-#id_visibility label {
-  border-top: 0.25rem solid var(--field-line);
+  border-color: var(--accent);
 }
 
 #id_category label:has(:checked),
@@ -496,345 +451,23 @@ textarea {
 .quick-add {
   display: flex;
   align-items: end;
-  gap: 0.25rem;
+  gap: 0.5rem;
 }
 
 .quick-add div {
   flex: 1; /* The text box takes whatever room the button leaves. */
 }
 
-/* My lists, and lists on profiles: the name first, then its best three, under an edge of its color. */
-
-.lists {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
-  gap: 2.5rem 2rem;
-}
-
-.list {
-  display: grid;
-  align-content: start;
-  gap: 0.5rem;
-  height: 100%;
-  padding-top: 0.875rem;
-  border-top: 0.25rem solid var(--accent);
-  text-decoration: none;
-}
-
-.list strong {
-  font-size: 2.25rem;
-}
-
-.list:hover strong {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-}
-
-.list .facts {
-  color: var(--muted);
-}
-
-.list ol {
-  margin-top: 0.375rem;
-  font-size: 1.0625rem;
-}
-
-.list li {
-  display: flex;
-  gap: 0.75rem;
-}
-
-.list li b {
-  flex: none;
-  width: 0.75rem;
-  color: var(--muted);
-}
-
-/* List page: the name and how you rated on the left, the top 3 on the right. */
-
-.front {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 1.75rem 2rem;
-  padding-block: 1.75rem 0;
-}
-
-.about {
-  display: flex;
-  flex: 1 1 16rem;
-  flex-direction: column;
-  align-self: stretch;
-  align-items: start;
-  gap: 1rem;
-  max-width: 30rem;
-  container-type: inline-size;
-}
-
-.band .about {
-  padding-bottom: 1.75rem;
-}
-
-/* Fewer than three entries, so no podium next to it. */
-.about:only-child {
-  max-width: none;
-}
-
-/* As big as its longest word and its whole length allow, but never small. */
-.about h1 {
-  margin: 0;
-  font-size: max(2rem, min(4.5rem, 170cqw / max(8, var(--longest)), 32rem / sqrt(var(--letters))));
-  line-height: 0.88;
-}
-
-.numbers {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 1rem 2rem;
-  margin-top: auto;
-}
-
-.spread {
-  display: flex;
-  align-items: end;
-  gap: 0.75rem;
-  font-size: 0.8125rem;
-  line-height: 1.2;
-}
-
-/* The longest bar is always 2.75rem, as tall as the button next to it. */
-.spread ol {
-  display: flex;
-  align-items: end;
-  gap: 2px;
-}
-
-.spread li {
-  width: 0.875rem;
-  height: calc(3px + var(--count) / var(--most) * (2.75rem - 3px));
-  background: #000;
-}
-
-.spread b {
-  display: block;
-  font-size: 1.5rem;
-}
-
-.podium {
-  --gap: 0.5rem;
-  display: grid;
-  flex: 2 1 30rem;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: end;
-  gap: var(--gap);
-}
-
-/* The page lists 1st, 2nd, 3rd in order; these place 1st in the middle, on the tallest step. */
-.podium li {
-  --step: 14rem;
-  order: 2;
-}
-
-.podium li:nth-child(2) {
-  --step: 12.25rem;
-  order: 1;
-}
-
-.podium li:nth-child(3) {
-  --step: 10.5rem;
-  order: 3;
-}
-
-.podium div {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-  min-height: var(--step);
-  padding: 0.875rem;
-  background: #000;
-  color: var(--text);
-}
-
-.podium b {
-  font-size: 4rem;
-  line-height: 0.8;
-}
-
-.podium strong {
-  display: -webkit-box; /* Cuts a name off after four lines. The diary shows it in full. */
-  overflow: hidden;
-  margin-bottom: 0.375rem;
-  font-size: clamp(1.125rem, 2.2vw, 1.5rem);
-  line-height: 1.1; /* Any less cuts the tails off letters like g. */
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-}
-
-@media (max-width: 45rem) {
-  .podium li {
-    --step: 11rem;
-  }
-
-  .podium li:nth-child(2) {
-    --step: 9.5rem;
-  }
-
-  .podium li:nth-child(3) {
-    --step: 8rem;
-  }
-
-  .podium div {
-    padding: 0.625rem;
-  }
-
-  .podium b {
-    font-size: 3rem;
-  }
-
-  .podium .stars {
-    font-size: 0.8125rem;
-  }
-}
-
-/* The diary, with what's next beside it or, on a phone, below. */
-.columns {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2.5rem;
-}
-
-.columns section {
-  display: grid;
-  flex: 1 1 17rem;
-  align-content: start;
-  gap: 0.75rem;
-}
-
-.columns section:first-child {
-  flex: 2.2 1 24rem;
-}
-
-.columns h3 {
-  margin-top: 0.75rem;
-}
-
-.diary li,
-.queue li,
-.people li {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.625rem 0;
-  border-top: 1px solid var(--line);
-}
-
-.diary li {
-  align-items: start;
-  gap: 1rem;
-}
-
-.diary time {
-  flex: none;
-  width: 2.5rem;
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-
-.diary time b {
-  display: block;
-  color: var(--text);
-  font-size: 1.125rem;
-  line-height: 1.25;
-}
-
-.diary div {
-  flex: 1; /* Pushes the rest to the right. */
-}
-
-.diary strong {
-  font-size: 1.125rem;
-  line-height: 1.25;
-}
-
-.diary p {
-  margin-top: 0.25rem;
-}
-
-.queue strong {
-  flex: 1;
-  line-height: 1.25;
-}
-
-.queue a {
-  display: grid;
-  place-items: center;
-  min-height: 2.75rem;
-  font-size: 0.875rem;
-}
-
-.queue button {
-  width: 2.75rem;
-  margin-right: -0.75rem;
-  padding: 0;
-  background: none;
-  color: var(--muted);
-}
-
-.people li {
-  flex-wrap: wrap;
-}
-
-.people a {
-  flex: 1 1 8rem; /* Buttons sit to the right or, when that leaves under 8rem, below. */
-  text-decoration: none;
-}
-
-/* Wide pages: after Apple's (ADR 019). Big words, few of them, and the whole window. So far the front page,
-   Log in, Sign up, and My lists. Their font is the one the person's own device uses. */
-
-.wide {
-  background: #000;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-}
-
-.wide :is(nav, footer) {
-  padding-inline: max(1.25rem, 2.5vw);
-}
-
-.wide main {
-  grid-template-columns: 0.75rem minmax(0, 1fr) 0.75rem;
-  padding-bottom: 0.75rem;
-}
-
-.wide :is(h1, h2, .logo, .list strong, .list b) {
-  font-stretch: normal;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-}
-
-.wide .logo {
-  font-size: 1.375rem;
-}
-
-.wide :is(button, .button) {
-  padding-inline: 1.5rem;
-  border-radius: 2rem;
-  font-size: 1.0625rem;
-  font-weight: 500;
-}
-
-.wide :is(input, textarea) {
-  border-radius: 0.75rem;
+.quick-add button {
+  min-height: 3rem;
 }
 
 /* Log in and Sign up: a picture on one half, the form in the middle of the other. */
 
-.wide main > .split {
+.split {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   min-height: calc(100svh - 4.25rem);
-  margin-top: 0;
 }
 
 /* Cropped to fit, and never the reason the page is tall. */
@@ -890,99 +523,128 @@ textarea {
   margin-top: 0.5rem;
 }
 
-/* My lists: a tile for each, with its top 3 on steps. Only the 1st step has the category's color. */
+/* My lists, and lists on profiles: a tile for each, with its top 3 on steps. Only 1st place has the
+   category's color. */
 
-.wide main > .title {
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   margin: clamp(2rem, 5vw, 4.5rem) max(0.5rem, 2.5vw - 0.75rem) 0.5rem;
 }
 
-.wide .title h1 {
+.title h1 {
   font-size: clamp(3rem, 6.5vw, 7rem);
-  letter-spacing: -0.045em;
-  line-height: 1;
 }
 
-.wide .lists {
+.lists {
+  display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
   gap: 0.75rem;
 }
 
-.wide .list {
-  align-content: stretch;
-  grid-template-rows: auto auto 1fr;
-  min-height: 27rem;
-  padding: 2rem 1.25rem 0;
-  border: 0;
-  background: #161617;
+.lists > .muted {
+  grid-column: 1 / -1;
   text-align: center;
 }
 
-.wide .list strong {
+.list {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 0.5rem;
+  height: 100%;
+  min-height: 27rem;
+  padding: 2rem 1.25rem 0;
+  background: var(--raised);
+  text-align: center;
+  text-decoration: none;
+}
+
+.list strong {
   font-size: 2.5rem;
   line-height: 1.08;
 }
 
-.wide .list:hover strong {
-  text-decoration: none;
-}
-
-.wide .list .facts {
+.facts {
+  color: var(--muted);
   font-size: 0.9375rem;
 }
 
-.wide .list .facts b {
-  font-size: inherit;
+.facts b {
   font-weight: inherit;
   letter-spacing: inherit;
-  text-transform: none;
 }
 
-.wide .list ol {
+.list ol,
+.podium {
+  --gap: 0.5rem;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: end;
-  gap: 0.5rem;
+  gap: var(--gap);
+}
+
+.list ol {
   margin-top: 1.5rem;
 }
 
-.wide .list li {
+/* The page lists 1st, 2nd, 3rd in order; these place 1st in the middle, on the tallest step. */
+.list li,
+.podium li {
   --step: 9rem;
-  display: block;
   grid-row: 1;
-  min-height: var(--step);
-  padding: 0.75rem 0.5rem;
-  background: #2c2c2e;
-  font-size: 0.9375rem;
-  line-height: 1.25;
 }
 
-.wide .list li:first-child {
+.list li:first-child,
+.podium li:first-child {
   --step: 13rem;
+  --block: var(--accent);
+  --ink: #000;
   grid-column: 2;
-  background: var(--accent);
-  color: #000;
 }
 
-.wide .list li:nth-child(2) {
+.list li:nth-child(2),
+.podium li:nth-child(2) {
   --step: 11rem;
   grid-column: 1;
 }
 
-.wide .list li:nth-child(3) {
+.list li:nth-child(3),
+.podium li:nth-child(3) {
   grid-column: 3;
 }
 
-.wide .list li b {
+.list li,
+.podium div {
+  min-height: var(--step);
+  padding: 0.75rem 0.5rem;
+  background: var(--block, var(--step-color));
+  color: var(--ink, inherit);
+  font-size: 0.9375rem;
+  line-height: 1.25;
+}
+
+.list li b,
+.podium b {
   display: block;
-  width: auto;
   margin-bottom: 0.25rem;
-  color: inherit;
   font-size: 2.25rem;
   line-height: 1.1;
 }
 
+/* Cuts a name off after four lines. The diary shows it in full. */
+.list li span,
+.podium strong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
 /* Nothing logged yet: the steps are there, waiting. */
-.wide .list:not(:has(ol))::after {
+.list:not(:has(ol))::after {
   --third: calc((100% - 1rem) / 3);
   content: "";
   align-self: end;
@@ -993,32 +655,226 @@ textarea {
     linear-gradient(#222224 0 0) 100% 100% / var(--third) 9rem no-repeat;
 }
 
-/* Cuts a name off after four lines. The list's own page shows it in full. */
-.wide .list li span {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
+/* A list's own page: the same tile, as wide as the window. */
+
+.front {
+  display: grid;
+  justify-items: center;
+  gap: clamp(2rem, 4vw, 3.5rem);
+  padding: clamp(2.5rem, 5vw, 4.5rem) 1.25rem 0;
+  background: var(--raised);
 }
 
-/* Your very first list: the form is the page. */
-.wide form.card {
-  justify-self: center;
+.about {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
   width: 100%;
-  border: 0;
-  background: #161617;
+  text-align: center;
+  container-type: inline-size;
 }
 
-.wide main > h1:first-child {
-  margin-top: clamp(2rem, 5vw, 4.5rem);
-  font-size: clamp(2.75rem, 5.5vw, 6rem);
-  letter-spacing: -0.045em;
-  line-height: 1;
+/* Without a podium below it. */
+.about:only-child {
+  padding-bottom: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+/* As big as its longest word and its whole length allow, but never small. */
+.about h1 {
+  font-size: max(2.25rem, min(7rem, 165cqw / max(8, var(--longest)), 42rem / sqrt(var(--letters))));
+}
+
+.about .facts {
+  font-size: 1.0625rem;
+}
+
+.numbers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem 2rem;
+  margin-top: 0.5rem;
+}
+
+.spread {
+  display: flex;
+  align-items: end;
+  gap: 0.75rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  text-align: left;
+}
+
+/* The longest bar is always 2.75rem, as tall as the button next to it. */
+.spread ol {
+  display: flex;
+  align-items: end;
+  gap: 2px;
+}
+
+.spread li {
+  width: 0.875rem;
+  height: calc(3px + var(--count) / var(--most) * (2.75rem - 3px));
+  background: var(--muted);
+}
+
+.spread b {
+  display: block;
+  color: var(--text);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.podium {
+  --gap: 0.75rem;
+  width: min(100%, 64rem);
   text-align: center;
 }
 
+.podium li {
+  --step: 11rem;
+}
+
+.podium li:first-child {
+  --step: 17rem;
+}
+
+.podium li:nth-child(2) {
+  --step: 14rem;
+}
+
+.podium div {
+  padding: 1.25rem 0.75rem;
+}
+
+.podium b {
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  line-height: 1;
+}
+
+.podium strong {
+  margin-bottom: 0.5rem;
+  font-size: clamp(1rem, 2vw, 1.625rem);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+/* On 1st place's color, its own stars would disappear. */
+.podium li:first-child .stars {
+  --accent: #000;
+  --line: #0004;
+}
+
+/* The diary, with what's next beside it or, on a phone, below. */
+.columns {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 0.75rem;
+  margin-top: -0.5rem; /* The same gap as between tiles. */
+}
+
+.columns section {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.25rem, 3vw, 2.5rem);
+  background: var(--raised);
+}
+
+/* A diary on its own. */
+.columns section:only-child {
+  grid-column: 1 / -1;
+}
+
+.columns h3 {
+  margin-top: 1rem;
+}
+
+.diary li,
+.queue li,
+.people li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.diary li {
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.diary time {
+  flex: none;
+  width: 2.5rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.diary time b {
+  display: block;
+  color: var(--text);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.diary div {
+  flex: 1; /* Pushes the rest to the right. */
+}
+
+.diary strong {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.diary p {
+  max-width: 44rem;
+  margin-top: 0.25rem;
+  color: var(--muted);
+}
+
+.queue strong {
+  flex: 1;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.queue a {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  font-size: 0.875rem;
+}
+
+.queue button {
+  width: 2.75rem;
+  margin-right: -0.75rem;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+}
+
+.people li {
+  flex-wrap: wrap;
+}
+
+.people a {
+  flex: 1 1 8rem; /* Buttons sit to the right or, when that leaves under 8rem, below. */
+  text-decoration: none;
+}
+
+.people strong {
+  font-weight: 600;
+}
+
 @media (max-width: 45rem) {
-  .wide main > .split {
+  .split {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 11rem 1fr;
   }
@@ -1028,31 +884,62 @@ textarea {
     padding-block: 2rem;
   }
 
-  .wide .list {
+  .list {
     min-height: 0;
     padding-top: 1.5rem;
   }
 
-  .wide .list li {
+  .list li {
     --step: 7rem;
   }
 
-  .wide .list li:first-child {
+  .list li:first-child {
     --step: 10rem;
   }
 
-  .wide .list li:nth-child(2) {
+  .list li:nth-child(2) {
     --step: 8.5rem;
+  }
+
+  .front {
+    padding-inline: 0.75rem;
+  }
+
+  .podium {
+    --gap: 0.5rem;
+  }
+
+  .podium li {
+    --step: 9rem;
+  }
+
+  .podium li:first-child {
+    --step: 13rem;
+  }
+
+  .podium li:nth-child(2) {
+    --step: 11rem;
+  }
+
+  .podium div {
+    padding: 0.75rem 0.375rem;
+  }
+
+  .podium .stars {
+    font-size: 0.875rem;
+  }
+
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 /* Landing page: one big picture at a time. */
 
-.wide main > .landing {
+main > .landing {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
-  margin-top: 0;
 }
 
 .landing section {
@@ -1279,11 +1166,11 @@ textarea {
 
 /* Only with a mouse: on a touch screen these would get stuck after a tap. */
 @media (hover: hover) and (min-width: 45.01rem) {
-  .wide .list:hover {
+  .list:hover {
     background: #222224;
   }
 
-  .wide .list:hover li:first-child {
+  .list:hover li:first-child {
     --step: 15rem;
   }
 
@@ -1321,7 +1208,7 @@ textarea {
 }
 
 @media (max-width: 45rem) {
-  .wide main > .landing {
+  main > .landing {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1363,7 +1250,7 @@ textarea {
 /* Movement, unless the person's device asks for less of it. */
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Opening a list, its block grows into the band at the top of its page, and shrinks back on the way
+  /* Opening a list, its tile grows into the top of its page, and shrinks back on the way
      out. The browser matches the two by view-transition-name, which is in the HTML because it holds
      the list's number. */
   @view-transition {
@@ -1405,14 +1292,14 @@ textarea {
     scale: 0.97;
   }
 
-  .wide .list,
-  .wide .list li {
+  .list,
+  .list li {
     transition:
       background 0.3s,
       min-height 0.4s cubic-bezier(0.2, 0, 0, 1);
   }
 
-  .wide .split > * {
+  .split > * {
     animation: float-up 0.8s backwards cubic-bezier(0.2, 0, 0, 1);
   }
 
@@ -1510,7 +1397,7 @@ textarea {
     animation: arrive 0.25s ease-out;
   }
 
-  /* The one big moment: a new top-3 entry, or a brand-new list's band, rises up the page. It starts slow,
+  /* The one big moment: a new top-3 entry, or a brand-new list's top, rises up the page. It starts slow,
      speeds up, and lands softly. */
   .podium .new {
     animation: none; /* Its step moves instead. */

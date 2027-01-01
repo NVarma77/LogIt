@@ -4,7 +4,7 @@
 {% block category %}{{ list.topic.category }}{% endblock %}
 {% block description %}{{ entries|length }} logged by {{ list.owner.display_name|default:list.owner.username }}{% endblock %}
 {% block content %}
-  <div class="band front" style="view-transition-name: list-{{ list.pk }}">
+  <div class="front" style="view-transition-name: list-{{ list.pk }}">
     <div class="about" style="--longest: {{ list.topic.name|longest_word }}; --letters: {{ list.topic.name|length }}">
       <h1>{{ list.topic }}</h1>
       <p class="facts">
