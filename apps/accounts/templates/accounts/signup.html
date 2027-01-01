@@ -1,11 +1,19 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Sign up{% endblock %}
+{% block look %}wide{% endblock %}
 {% block content %}
-  <h1>Sign up</h1>
-  <p>Every list you make is private until you decide to share it.</p>
-  <form class="card" method="post">
-    {% csrf_token %}
-    {{ form.as_div }}
-    <button>Sign up</button>
-  </form>
+  <div class="split">
+    <img src="{% static 'core/landing/ramen-with-egg.webp' %}" width="960" height="638" alt="">
+    <div>
+      <h1>Start logging.</h1>
+      <p>Your lists are private until you share them.</p>
+      <form method="post">
+        {% csrf_token %}
+        {{ form.as_div }}
+        <button>Sign up</button>
+      </form>
+      <p>Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+    </div>
+  </div>
 {% endblock %}

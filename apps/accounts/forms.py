@@ -6,10 +6,15 @@ from apps.accounts.models import User
 class SignupForm(forms.Form):
     """Only collects input; the rules live in services.register_user."""
 
-    username = forms.CharField(max_length=30)
-    email = forms.EmailField()
+    # The autocomplete names let password managers fill these in and suggest a password.
+    username = forms.CharField(
+        max_length=30, widget=forms.TextInput(attrs={"autocomplete": "username"})
+    )
+    email = forms.EmailField(widget=forms.EmailInput(attrs={"autocomplete": "email"}))
     # strip=False: the login form keeps spaces at the ends of a password, so this has to as well.
-    password = forms.CharField(strip=False, widget=forms.PasswordInput)
+    password = forms.CharField(
+        strip=False, widget=forms.PasswordInput(attrs={"autocomplete": "new-password"})
+    )
 
 
 class AccountForm(forms.ModelForm):  # type: ignore[type-arg]

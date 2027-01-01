@@ -5,7 +5,7 @@
     <span class="facts"><b>{{ list.topic.category }}</b> · {{ list.entry_count }} logged · {{ list.get_visibility_display|lower }}</span>
     {% if list.best %}
       <ol>
-        {% for entry in list.best %}<li><b>{{ forloop.counter }}</b> {{ entry.item }}</li>{% endfor %}
+        {% for entry in list.best %}<li><b>{{ forloop.counter }}</b> <span>{{ entry.item }}</span></li>{% endfor %}
       </ol>
     {% endif %}
   </a>

@@ -2,6 +2,28 @@
 
 What Claude did, what Neel reviewed or rewrote, and what Claude got wrong. Newest first.
 
+## 2026-12-31 — Slice 18: Log in, Sign up, and My lists
+
+**Neel decided**
+- Liked the new front page, and asked for Log in, Sign up, and My lists to feel as good.
+- Was sent pictures of all three, and said yes to committing them.
+
+**Claude did, and why**
+- Half picture, half form for Log in and Sign up, with pictures already on the front page.
+- Each list's top 3 stands on steps, like on its own page. One color per tile, to keep slice 16's calm.
+- Empty lists show faint steps, so the tile doesn't look broken.
+
+**Verified (real results)**
+- 175 tests passed; ruff, ruff format, mypy, `makemigrations --check` clean (in Docker). Two tests checked the exact
+  HTML of a card and the page, so they were updated.
+- In Chrome, at 320 to 1920 px: no sideways scrolling. Also tried wrong passwords, a reserved username, very long
+  names, one entry, and none.
+- Contrast measured on 30 page views: fine.
+- **Not checked:** a real phone, Firefox, Safari, and the mouse effect on the tiles.
+
+**Not reviewed yet**
+- Neel hasn't read the code.
+
 ## 2026-12-31 — Slice 17: a landing page after Apple's
 
 **Neel decided**

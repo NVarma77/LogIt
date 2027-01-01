@@ -1,10 +1,18 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Log in{% endblock %}
+{% block look %}wide{% endblock %}
 {% block content %}
-  <h1>Log in</h1>
-  <form class="card" method="post">
-    {% csrf_token %}
-    {{ form.as_div }}
-    <button>Log in</button>
-  </form>
+  <div class="split">
+    <img src="{% static 'core/landing/zion-at-sunset.webp' %}" width="960" height="720" alt="">
+    <div>
+      <h1>Welcome back.</h1>
+      <form method="post">
+        {% csrf_token %}
+        {{ form.as_div }}
+        <button>Log in</button>
+      </form>
+      <p>New here? <a href="{% url 'signup' %}">Sign up</a></p>
+    </div>
+  </div>
 {% endblock %}

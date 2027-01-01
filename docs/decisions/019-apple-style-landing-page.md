@@ -1,7 +1,8 @@
 # 019: A landing page after Apple's
 
 Status: Accepted (2026-12-31). Replaces the front page from [017](017-real-pictures.md) and
-[018](018-color-as-a-label.md). The pages inside keep their look.
+[018](018-color-as-a-label.md). Later that day, Log in, Sign up,
+and My lists got the same style.
 
 ## Context
 Neel said the front page's font seemed AI generated, that it had too much text, and that it was about movies when
@@ -24,6 +25,6 @@ Option 2, on the front page only. On Apple devices that's San Francisco, the fon
 
 ## Known limits
 - Windows and Android show their own fonts, so the page looks a little different there.
-- The font changes when you click from the front page to the rest of the site.
+- The font changes when you go from these pages to the rest of the site.
 - The pictures are at most 960 pixels wide, so the biggest can look soft on very sharp screens.
 - The pictures in the first row are cropped to fit, so some lettering is cut off at the edges.

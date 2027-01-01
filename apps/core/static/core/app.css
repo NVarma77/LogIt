@@ -790,40 +790,269 @@ textarea {
   text-decoration: none;
 }
 
-/* Landing page: after Apple's. One big picture at a time, as few words as possible, and the whole window.
-   Its font is the one the person's own device uses, so there's nothing to download. */
+/* Wide pages: after Apple's (ADR 019). Big words, few of them, and the whole window. So far the front page,
+   Log in, Sign up, and My lists. Their font is the one the person's own device uses. */
 
-body:has(.landing) {
+.wide {
   background: #000;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
-body:has(.landing) :is(nav, footer) {
+.wide :is(nav, footer) {
   padding-inline: max(1.25rem, 2.5vw);
 }
 
-body:has(.landing) main {
+.wide main {
+  grid-template-columns: 0.75rem minmax(0, 1fr) 0.75rem;
   padding-bottom: 0.75rem;
 }
 
-body:has(.landing) .logo,
-.landing :is(h1, h2) {
+.wide :is(h1, h2, .logo, .list strong, .list b) {
   font-stretch: normal;
   font-weight: 600;
   letter-spacing: -0.03em;
 }
 
-body:has(.landing) .logo {
+.wide .logo {
   font-size: 1.375rem;
 }
 
-main > .landing:first-child {
+.wide :is(button, .button) {
+  padding-inline: 1.5rem;
+  border-radius: 2rem;
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+
+.wide :is(input, textarea) {
+  border-radius: 0.75rem;
+}
+
+/* Log in and Sign up: a picture on one half, the form in the middle of the other. */
+
+.wide main > .split {
   display: grid;
-  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-height: calc(100svh - 4.25rem);
+  margin-top: 0;
+}
+
+/* Cropped to fit, and never the reason the page is tall. */
+.split img {
+  display: block;
+  width: 100%;
+  height: 0;
+  min-height: 100%;
+  object-fit: cover;
+}
+
+.split > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: 0.75rem;
+  width: min(100%, 27rem);
+  margin-inline: auto;
+  padding: 3rem 1.25rem;
+  text-align: center;
+}
+
+.split h1 {
+  font-size: clamp(2.75rem, 4.2vw, 3.75rem);
+  line-height: 1.05;
+}
+
+.split p {
+  color: #a1a1a6;
+  font-size: 1.0625rem;
+}
+
+.split p a {
+  color: var(--text);
+}
+
+.split form {
+  display: grid;
+  gap: 1rem;
+  margin-block: 1.25rem 0.5rem;
+  text-align: left;
+}
+
+.split input {
+  min-height: 3.5rem;
+  padding-inline: 1rem;
+  background: #161617;
+  font-size: 1.0625rem;
+}
+
+.split button {
+  min-height: 3.25rem;
+  margin-top: 0.5rem;
+}
+
+/* My lists: a tile for each, with its top 3 on steps. Only the 1st step has the category's color. */
+
+.wide main > .title {
+  margin: clamp(2rem, 5vw, 4.5rem) max(0.5rem, 2.5vw - 0.75rem) 0.5rem;
+}
+
+.wide .title h1 {
+  font-size: clamp(3rem, 6.5vw, 7rem);
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.wide .lists {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: 0.75rem;
+}
+
+.wide .list {
+  align-content: stretch;
+  grid-template-rows: auto auto 1fr;
+  min-height: 27rem;
+  padding: 2rem 1.25rem 0;
+  border: 0;
+  background: #161617;
+  text-align: center;
+}
+
+.wide .list strong {
+  font-size: 2.5rem;
+  line-height: 1.08;
+}
+
+.wide .list:hover strong {
+  text-decoration: none;
+}
+
+.wide .list .facts {
+  font-size: 0.9375rem;
+}
+
+.wide .list .facts b {
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  text-transform: none;
+}
+
+.wide .list ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.wide .list li {
+  --step: 9rem;
+  display: block;
+  grid-row: 1;
+  min-height: var(--step);
+  padding: 0.75rem 0.5rem;
+  background: #2c2c2e;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+}
+
+.wide .list li:first-child {
+  --step: 13rem;
+  grid-column: 2;
+  background: var(--accent);
+  color: #000;
+}
+
+.wide .list li:nth-child(2) {
+  --step: 11rem;
+  grid-column: 1;
+}
+
+.wide .list li:nth-child(3) {
+  grid-column: 3;
+}
+
+.wide .list li b {
+  display: block;
+  width: auto;
+  margin-bottom: 0.25rem;
+  color: inherit;
+  font-size: 2.25rem;
+  line-height: 1.1;
+}
+
+/* Nothing logged yet: the steps are there, waiting. */
+.wide .list:not(:has(ol))::after {
+  --third: calc((100% - 1rem) / 3);
+  content: "";
+  align-self: end;
+  height: 13rem;
+  background:
+    linear-gradient(#222224 0 0) 0 100% / var(--third) 11rem no-repeat,
+    linear-gradient(#222224 0 0) 50% 100% / var(--third) 13rem no-repeat,
+    linear-gradient(#222224 0 0) 100% 100% / var(--third) 9rem no-repeat;
+}
+
+/* Cuts a name off after four lines. The list's own page shows it in full. */
+.wide .list li span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+/* Your very first list: the form is the page. */
+.wide form.card {
+  justify-self: center;
+  width: 100%;
+  border: 0;
+  background: #161617;
+}
+
+.wide main > h1:first-child {
+  margin-top: clamp(2rem, 5vw, 4.5rem);
+  font-size: clamp(2.75rem, 5.5vw, 6rem);
+  letter-spacing: -0.045em;
+  line-height: 1;
+  text-align: center;
+}
+
+@media (max-width: 45rem) {
+  .wide main > .split {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 11rem 1fr;
+  }
+
+  .split > div {
+    align-content: start;
+    padding-block: 2rem;
+  }
+
+  .wide .list {
+    min-height: 0;
+    padding-top: 1.5rem;
+  }
+
+  .wide .list li {
+    --step: 7rem;
+  }
+
+  .wide .list li:first-child {
+    --step: 10rem;
+  }
+
+  .wide .list li:nth-child(2) {
+    --step: 8.5rem;
+  }
+}
+
+/* Landing page: one big picture at a time. */
+
+.wide main > .landing {
+  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
   margin-top: 0;
-  padding-inline: 0.75rem;
 }
 
 .landing section {
@@ -853,10 +1082,6 @@ main > .landing:first-child {
 
 .landing .button {
   margin-top: 1.25rem;
-  padding-inline: 1.5rem;
-  border-radius: 2rem;
-  font-size: 1.0625rem;
-  font-weight: 500;
 }
 
 .landing img {
@@ -1054,6 +1279,14 @@ main > .landing:first-child {
 
 /* Only with a mouse: on a touch screen these would get stuck after a tap. */
 @media (hover: hover) and (min-width: 45.01rem) {
+  .wide .list:hover {
+    background: #222224;
+  }
+
+  .wide .list:hover li:first-child {
+    --step: 15rem;
+  }
+
   .strip:has(:nth-child(1):hover) {
     grid-template-columns: 1.7fr 1fr 1fr 1fr 1fr;
   }
@@ -1088,7 +1321,7 @@ main > .landing:first-child {
 }
 
 @media (max-width: 45rem) {
-  main > .landing:first-child {
+  .wide main > .landing {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1170,6 +1403,17 @@ main > .landing:first-child {
   button:active,
   .button:active {
     scale: 0.97;
+  }
+
+  .wide .list,
+  .wide .list li {
+    transition:
+      background 0.3s,
+      min-height 0.4s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .wide .split > * {
+    animation: float-up 0.8s backwards cubic-bezier(0.2, 0, 0, 1);
   }
 
   /* Landing page. Point at something and it answers. */

@@ -187,7 +187,7 @@ def test_a_lists_card_and_page_match(client: Client, owner: User) -> None:
     card = client.get("/lists/").content.decode()
     page = client.get(f"/lists/{the_list.pk}/").content.decode()
     assert '<a class="list" data-category="Food"' in card
-    assert '<body data-category="Food">' in page
+    assert re.search(r'<body [^>]*data-category="Food">', page)
     for block in (card, page):
         assert f'style="view-transition-name: list-{the_list.pk}"' in block
 
@@ -199,7 +199,7 @@ def test_a_lists_card_shows_its_best_entries_first(client: Client, owner: User) 
         name, rating = f"Place {number}", 5 if number > 8 else 3
         add_entry(the_list=the_list, item_name=name, rating=rating, review="", date=day)
     client.force_login(owner)
-    names = re.findall(r"</b> (Place \d+)</li>", client.get("/lists/").content.decode())
+    names = re.findall(r"</b> <span>(Place \d+)</span>", client.get("/lists/").content.decode())
     assert names == ["Place 10", "Place 9", "Place 8"]  # Newer first when ratings are equal.
 
 

@@ -30,6 +30,7 @@ resets, is on hold for now. Phase 2 has its eval and trigram baseline, and waits
 | 15 | 2026-12-29 | Real pictures on the front page, hard type, full-strength color | [017](decisions/017-real-pictures.md) |
 | 16 | 2026-12-30 | A calmer look: color as a label, tidy pictures | [018](decisions/018-color-as-a-label.md) |
 | 17 | 2026-12-31 | A landing page after Apple's: few words, big pictures, movement | [019](decisions/019-apple-style-landing-page.md) |
+| 18 | 2026-12-31 | Log in, Sign up, and My lists in the front page's style | [019](decisions/019-apple-style-landing-page.md) |
 
 Tests: 175, all passing. CI runs ruff, ruff format, mypy (strict), `makemigrations --check`, pytest.
 
@@ -181,6 +182,11 @@ Tests: 175, all passing. CI runs ruff, ruff format, mypy (strict), `makemigratio
 - "Rate anything." and five pictures, one per category, fill the first screen. Four big tiles follow.
 - About 70 words instead of 220, in the font each person's device already uses.
 - Sections move with the scrolling or answer the mouse. CSS only, and off for people who want less motion.
+
+## Slice 18: Log in, Sign up, and My lists
+- Log in and Sign up: a picture on one half, the form on the other, and a link from each to the other.
+- My lists: a big tile for each list, with its top 3 on steps. Only the 1st step has the category's color.
+- Sign-up fields say what they're for, so password managers can fill them in and suggest a password.
 
 ## Concepts to be able to explain
 - Why a custom User model has to come before the first migration.

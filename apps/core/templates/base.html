@@ -17,7 +17,7 @@
   <script src="{% static 'core/loading.js' %}" defer></script>
 </head>
 {# Pages about one list say which category it is, and the whole page takes on its color. #}
-<body data-category="{% block category %}{% endblock %}">
+<body class="{% block look %}{% endblock %}" data-category="{% block category %}{% endblock %}">
   <header>
     {% with here=request.resolver_match.url_name %}
     <nav>
